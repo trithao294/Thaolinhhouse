@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>Quản Lý Nhà Trọ Thảo Linh</title>
+
+    <!-- Thư viện SheetJS (Xuất/Nhập Excel) và QRious (Vẽ mã QR Offline trên Canvas) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+    <style>
+        /* =========================================================
+           CSS THUẦN (KHÔNG PHỤ THUỘC CDN) - TỐI ƯU IFRAME GOOGLE SITES
+           ========================================================= */
+        :root {
+            --brand-950: #172554;
+            --brand-900: #1e3a8a;
+            --brand-800: #1e40af;
+            --brand-700: #1d4ed8;
+            --brand-600: #2563eb;
+            --brand-100: #dbeafe;
+            --brand-50:  #eff6ff;
+
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-100: #d1fae5;
+            --emerald-50:  #ecfdf5;
+
+            --rose-700: #be123c;
+            --rose-600: #e11d48;
+            --rose-100: #ffe4e6;
+            --rose-50:  #fff1f2;
+
+            --amber-800: #92400e;
+            --amber-600: #d97706;
+            --amber-100: #fef3c7;
+            --amber-50:  #fffbeb;
+
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50:  #f8fafc;
+
+            --white: #ffffff;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
+            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--slate-100);
+            color: var(--slate-900);
+            line-height: 1.45;
+            font-size: 14px;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding-bottom: 86px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ================= HEADER ================= */
+        .app-header {
+            background: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-900) 60%, var(--brand-600) 100%);
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 12px 14px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .brand-title h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: #bfdbfe;
+            font-weight: 500;
+        }
+
+        .btn-new-month {
+            background: var(--emerald-600);
+            color: var(--white);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+            transition: transform 0.12s, background 0.15s;
+        }
+
+        .btn-new-month:hover { background: var(--emerald-700); }
+        .btn-new-month:active { transform: scale(0.96); }
+
+        .period-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .period-nav-btn {
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--white);
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .period-nav-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+        .period-selects {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .period-selects select {
+            background: var(--white);
+            color: var(--brand-900);
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* ================= MAIN CONTAINER ================= */
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        .storage-banner {
+            background: var(--amber-50);
+            border: 1px solid #fcd34d;
+            color: var(--amber-800);
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* ================= CARDS & KPI ================= */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--brand-900);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .kpi-grid-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .kpi-box {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 11px 10px;
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-box.total  { border-top: 3px solid var(--brand-900); }
+        .kpi-box.paid   { border-top: 3px solid var(--emerald-600); }
+        .kpi-box.unpaid { border-top: 3px solid var(--rose-600); }
+        .kpi-box.amber  { border-top: 3px solid var(--amber-600); }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--slate-900);
+            word-break: break-word;
+        }
+
+        .kpi-box.paid .kpi-value   { color: var(--emerald-700); }
+        .kpi-box.unpaid .kpi-value { color: var(--rose-700); }
+        .kpi-box.amber .kpi-value  { color: var(--amber-800); }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--slate-500);
+            margin-top: 2px;
+        }
+
+        /* Filter Pills */
+        .pill-bar {
+            display: flex;
+            gap: 5px;
+            background: var(--white);
+            padding: 5px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        .pill-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--slate-600);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 8px;
+            border-radius: 9px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .pill-btn.active {
+            background: var(--brand-900);
+            color: var(--white);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ================= ROOM CARDS ================= */
+        .room-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .room-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .room-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            border-left: 4px solid var(--rose-600);
+        }
+
+        .room-card.is-paid {
+            border-left-color: var(--emerald-600);
+        }
+
+        .room-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .room-id-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-badge {
+            background: var(--brand-900);
+            color: var(--white);
+            font-weight: 800;
+            font-size: 14px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .room-tenant {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--slate-900);
+        }
+
+        .room-rent-sub {
+            font-size: 11px;
+            color: var(--slate-500);
+        }
+
+        .status-chip {
+            border: none;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .status-chip.paid   { background: var(--emerald-100); color: var(--emerald-700); }
+        .status-chip.unpaid { background: var(--rose-100); color: var(--rose-700); }
+
+        .room-details {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .detail-label { color: var(--slate-600); }
+        .detail-val   { font-weight: 700; color: var(--slate-800); text-align: right; }
+
+        .tag-free {
+            display: inline-block;
+            background: var(--emerald-100);
+            color: var(--emerald-700);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            margin-left: 3px;
+        }
+
+        .tag-err {
+            color: var(--rose-600);
+            font-weight: 800;
+        }
+
+        .room-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 6px;
+            border-top: 1px dashed var(--slate-300);
+        }
+
+        .room-total-label  { font-size: 12px; font-weight: 700; color: var(--slate-600); }
+        .room-total-amount { font-size: 17px; font-weight: 900; color: var(--brand-900); }
+
+        .room-actions {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 8px;
+        }
+
+        /* ================= BUTTONS ================= */
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--brand-900); color: var(--white); }
+        .btn-primary:hover { background: var(--brand-800); }
+        .btn-success { background: var(--emerald-600); color: var(--white); }
+        .btn-success:hover { background: var(--emerald-700); }
+        .btn-danger  { background: var(--rose-600); color: var(--white); }
+        .btn-outline {
+            background: var(--white);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-300);
+        }
+        .btn-outline:hover { background: var(--slate-50); }
+        .btn-soft {
+            background: var(--brand-50);
+            color: var(--brand-900);
+            border: 1px solid var(--brand-100);
+        }
+
+        .btn-sm    { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+        .btn-block { width: 100%; }
+
+        /* ================= FORMS & INPUTS ================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+
+        .input, .textarea, .select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--slate-900);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input:focus, .textarea:focus, .select:focus {
+            border-color: var(--brand-600);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .input:disabled {
+            background: var(--slate-100);
+            color: var(--slate-500);
+            cursor: not-allowed;
+        }
+
+        .textarea {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        /* ================= TABLES ================= */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            background: var(--white);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead th {
+            background: var(--brand-900);
+            color: var(--white);
+            font-weight: 700;
+            text-align: left;
+            padding: 9px 8px;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 8px;
+            border-bottom: 1px solid var(--slate-200);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr.row-err { background: var(--rose-50); }
+        tbody tr.row-highlight { background: var(--brand-50); font-weight: 800; }
+
+        .text-right  { text-align: right; }
+        .text-center { text-align: center; }
+
+        .quick-input {
+            width: 66px;
+            padding: 6px 5px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        .quick-input:focus {
+            border-color: var(--brand-600);
+            background: var(--brand-50);
+        }
+
+        .quick-input:disabled {
+            background: var(--slate-100);
+            color: var(--slate-500);
+            border-color: var(--slate-200);
+        }
+
+        .quick-input.invalid {
+            border-color: var(--rose-600);
+            background: var(--rose-50);
+            color: var(--rose-700);
+        }
+
+        .money-input {
+            width: 112px;
+            padding: 6px 8px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: right;
+            outline: none;
+        }
+
+        .money-input:focus {
+            border-color: var(--brand-600);
+            background: var(--brand-50);
+        }
+
+        /* ================= EXPENSE & SHARE SPECIFIC ================= */
+        .summary-banner {
+            background: linear-gradient(135deg, var(--brand-900), var(--brand-700));
+            color: var(--white);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .summary-banner .lbl { font-size: 12px; color: #bfdbfe; font-weight: 700; }
+        .summary-banner .val { font-size: 20px; font-weight: 900; }
+
+        .expense-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .expense-row:last-child { border-bottom: none; }
+
+        .expense-name-input {
+            flex: 1;
+            min-width: 120px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 5px 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-800);
+            background: transparent;
+            outline: none;
+        }
+
+        .expense-name-input:focus {
+            border-color: var(--brand-600);
+            background: var(--brand-50);
+        }
+
+        .btn-icon-del {
+            background: var(--rose-50);
+            color: var(--rose-600);
+            border: 1px solid var(--rose-100);
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* ================= BAR CHART ================= */
+        .chart-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 175px;
+            padding: 16px 8px 6px;
+            border-bottom: 1px solid var(--slate-200);
+            overflow-x: auto;
+        }
+
+        .chart-col {
+            flex: 1;
+            min-width: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            cursor: pointer;
+        }
+
+        .chart-pair {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+        }
+
+        .bar-rev    { width: 14px; background: var(--brand-600); border-radius: 4px 4px 0 0; min-height: 4px; }
+        .bar-profit { width: 14px; background: var(--emerald-600); border-radius: 4px 4px 0 0; min-height: 4px; }
+
+        .chart-val {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--slate-600);
+            margin-bottom: 4px;
+        }
+
+        .chart-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--brand-900);
+            margin-top: 6px;
+        }
+
+        /* ================= BOTTOM NAVIGATION (5 TABS) ================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-top: 1px solid var(--slate-200);
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+            z-index: 45;
+        }
+
+        .bottom-nav-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .nav-item {
+            border: none;
+            background: transparent;
+            padding: 8px 2px 9px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--slate-500);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item .nav-ico { font-size: 18px; line-height: 1; }
+
+        .nav-item.active {
+            color: var(--brand-900);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 16%;
+            right: 16%;
+            height: 3px;
+            background: var(--brand-900);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-box {
+            background: var(--white);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            z-index: 2;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--brand-900);
+        }
+
+        .modal-close {
+            border: none;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-body { padding: 16px; }
+
+        .modal-foot {
+            padding: 12px 16px;
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            background: var(--slate-50);
+        }
+
+        .preview-img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px 10px;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            margin-top: 2px;
+            accent-color: var(--brand-900);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ================= TOAST ================= */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            background: var(--slate-900);
+            color: var(--white);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.success { background: var(--emerald-700); }
+        .toast.error   { background: var(--rose-600); }
+        .toast.info    { background: var(--brand-900); }
+
+        .note-box {
+            background: var(--brand-50);
+            border: 1px solid var(--brand-100);
+            color: var(--brand-900);
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST THÔNG BÁO -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ========================================== -->
+    <!-- HEADER                                     -->
+    <!-- ========================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="brand-title">
+                    <div class="brand-icon">🏠</div>
+                    <div>
+                        <h1 id="header-motel-name">Nhà Trọ Thảo Linh</h1>
+                        <div class="brand-sub">Quản lý 12 phòng • Chi phí & Chia • VietQR</div>
+                    </div>
+                </div>
+                <button class="btn-new-month" onclick="openNewMonthModal()">
+                    <span>＋</span> Tháng mới
+                </button>
+            </div>
+
+            <div class="period-bar">
+                <button class="period-nav-btn" onclick="stepMonth(-1)" title="Tháng trước">‹</button>
+                <div class="period-selects">
+                    <select id="header-month-select" onchange="onHeaderPeriodChange()">
+                        <option value="1">Tháng 1</option>
+                        <option value="2">Tháng 2</option>
+                        <option value="3">Tháng 3</option>
+                        <option value="4">Tháng 4</option>
+                        <option value="5">Tháng 5</option>
+                        <option value="6">Tháng 6</option>
+                        <option value="7">Tháng 7</option>
+                        <option value="8">Tháng 8</option>
+                        <option value="9">Tháng 9</option>
+                        <option value="10">Tháng 10</option>
+                        <option value="11">Tháng 11</option>
+                        <option value="12">Tháng 12</option>
+                    </select>
+                    <select id="header-year-select" onchange="onHeaderPeriodChange()">
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                </div>
+                <button class="period-nav-btn" onclick="stepMonth(1)" title="Tháng sau">›</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT                               -->
+    <!-- ========================================== -->
+    <main class="main-container">
+
+        <!-- Banner cảnh báo nếu iframe Google Sites chặn localStorage -->
+        <div id="storage-warning-banner" class="storage-banner hidden">
+            <span>⚠️</span>
+            <div>
+                <strong>Chế độ nhúng (iframe) không lưu được bộ nhớ trình duyệt:</strong> Dữ liệu đang lưu tạm trên RAM. Hãy bấm <strong>Xuất Excel</strong> hoặc <strong>Sao lưu JSON</strong> ở tab <em>Excel & CĐ</em> trước khi đóng trang để không mất dữ liệu.
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: PHÒNG                               -->
+        <!-- ========================================== -->
+        <section id="tab-rooms">
+            <div class="kpi-grid-4">
+                <div class="kpi-box total">
+                    <div class="kpi-label">Tổng phải thu</div>
+                    <div class="kpi-value" id="kpi-total">0đ</div>
+                    <div class="kpi-sub" id="kpi-total-count">12 phòng</div>
+                </div>
+                <div class="kpi-box paid">
+                    <div class="kpi-label">Đã thu</div>
+                    <div class="kpi-value" id="kpi-paid">0đ</div>
+                    <div class="kpi-sub" id="kpi-paid-count">0 phòng</div>
+                </div>
+                <div class="kpi-box unpaid">
+                    <div class="kpi-label">Chưa thu</div>
+                    <div class="kpi-value" id="kpi-unpaid">0đ</div>
+                    <div class="kpi-sub" id="kpi-unpaid-count">0 phòng</div>
+                </div>
+                <div class="kpi-box amber">
+                    <div class="kpi-label">Tiến độ</div>
+                    <div class="kpi-value" id="kpi-progress">0/12</div>
+                    <div class="kpi-sub">Phòng đã đóng</div>
+                </div>
+            </div>
+
+            <div class="pill-bar">
+                <button class="pill-btn active" id="filter-all" onclick="setRoomFilter('all')">Tất cả</button>
+                <button class="pill-btn" id="filter-A" onclick="setRoomFilter('A')">Dãy A</button>
+                <button class="pill-btn" id="filter-B" onclick="setRoomFilter('B')">Dãy B</button>
+                <button class="pill-btn" id="filter-unpaid" onclick="setRoomFilter('unpaid')">Chưa đóng</button>
+            </div>
+
+            <div id="room-list" class="room-list"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: NHẬP NHANH                          -->
+        <!-- ========================================== -->
+        <section id="tab-quick" class="hidden">
+            <div class="pill-bar">
+                <button class="pill-btn active" id="qmode-manual" onclick="setQuickMode('manual')">⌨️ Bảng nhập tay</button>
+                <button class="pill-btn" id="qmode-paste" onclick="setQuickMode('paste')">📋 Dán từ Excel</button>
+            </div>
+
+            <!-- CHẾ ĐỘ A: BẢNG NHẬP TAY -->
+            <div id="quick-manual-panel">
+                <div class="card">
+                    <div class="flex-between" style="margin-bottom: 10px;">
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-primary btn-sm" id="qfilter-all" onclick="setQuickFilter('all')">Tất cả</button>
+                            <button class="btn btn-outline btn-sm" id="qfilter-A" onclick="setQuickFilter('A')">Dãy A</button>
+                            <button class="btn btn-outline btn-sm" id="qfilter-B" onclick="setQuickFilter('B')">Dãy B</button>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btn-toggle-old" onclick="toggleEditOldReadings()">
+                            🔒 Mở khóa sửa số cũ
+                        </button>
+                    </div>
+                    <div class="note-box" style="margin-bottom: 0;">
+                        💡 Nhấn <strong>Enter</strong> để tự động nhảy ô tiếp theo. Mỗi phòng được <strong>miễn phí <span id="quick-free-water-note">3</span>m³ nước đầu</strong>.
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Phòng</th>
+                                <th class="text-center">Điện (Cũ / Mới)</th>
+                                <th class="text-center">Nước (Cũ / Mới)</th>
+                                <th class="text-right">Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quick-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CHẾ ĐỘ B: DÁN TỪ EXCEL -->
+            <div id="quick-paste-panel" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Copy từ Excel & Dán 1 lần (Ctrl+C → Ctrl+V)</h3>
+                    </div>
+                    <div class="note-box">
+                        Tự nhận diện: <strong>5 cột</strong> (Phòng, Điện cũ, Điện mới, Nước cũ, Nước mới), <strong>4 cột</strong> (Điện cũ/mới, Nước cũ/mới theo thứ tự 1A→6B), <strong>3 cột</strong> (Phòng, Điện mới, Nước mới) hoặc <strong>2 cột</strong> (Điện mới, Nước mới).
+                    </div>
+                    <textarea id="excel-paste-input" class="textarea" rows="6" oninput="parseExcelPaste()"
+                        placeholder="Dán dữ liệu copy từ Excel vào đây...&#10;Ví dụ 5 cột:&#10;1A	566	750	20	22&#10;2A	843	992	57	77"></textarea>
+
+                    <div class="flex-between" style="margin-top: 10px;">
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="paste-overwrite" value="both" checked onchange="parseExcelPaste()">
+                                Ghi đè cả Cũ & Mới
+                            </label>
+                            <label>
+                                <input type="radio" name="paste-overwrite" value="new-only" onchange="parseExcelPaste()">
+                                Chỉ cập nhật số Mới
+                            </label>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="clearExcelPaste()">Xóa ô dán</button>
+                    </div>
+                </div>
+
+                <div id="paste-preview-wrapper" class="card hidden" style="padding: 0; overflow: hidden;">
+                    <div style="padding: 11px 14px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200);" class="flex-between">
+                        <strong id="paste-preview-status" style="color: var(--brand-900); font-size: 13px;">Xem trước: 0 phòng</strong>
+                        <span style="font-size: 11px; font-weight: 700; color: var(--emerald-700);">Miễn phí <span id="paste-free-water-note">3</span>m³ nước đầu</span>
+                    </div>
+                    <div class="table-wrap" style="border: none; border-radius: 0;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Phòng</th>
+                                    <th>Điện (Cũ → Mới)</th>
+                                    <th>Nước (Cũ → Mới)</th>
+                                    <th class="text-right">Tổng dự kiến</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paste-preview-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div style="padding: 12px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; gap: 8px;">
+                        <button class="btn btn-outline" onclick="clearExcelPaste()">Hủy</button>
+                        <button class="btn btn-success" style="flex: 1;" onclick="applyExcelPaste()" id="btn-apply-paste">
+                            ✓ Áp dụng vào tháng đang xem
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: CHI PHÍ & CHIA (SHEET RIÊNG)        -->
+        <!-- ========================================== -->
+        <section id="tab-expenses" class="hidden">
+            <!-- Bảng Tổng Thu & Chi Phí -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title" id="exp-card-title">💰 Tổng Hợp Chi Phí Tháng 11/2026</h3>
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn btn-primary btn-sm" id="rev-mode-total" onclick="setRevenueBasis('total')">Tổng phải thu</button>
+                        <button class="btn btn-outline btn-sm" id="rev-mode-paid" onclick="setRevenueBasis('paid')">Tổng thực thu</button>
+                    </div>
+                </div>
+
+                <!-- Dòng 1: Tổng tiền thu -->
+                <div style="background: var(--brand-50); border: 1px solid var(--brand-100); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;" class="flex-between">
+                    <div>
+                        <strong style="color: var(--brand-900); font-size: 13px;">Tổng tiền thu 12 phòng</strong>
+                        <div style="font-size: 11px; color: var(--slate-600);" id="exp-rev-sub">Đang tính theo Tổng phải thu</div>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--brand-900);" id="exp-revenue-val">0đ</div>
+                </div>
+
+                <!-- Danh sách các khoản chi phí -->
+                <div id="expenses-list"></div>
+
+                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-soft btn-sm" onclick="addExpenseItem()">＋ Thêm khoản chi</button>
+                    <div style="font-size: 13px; font-weight: 800; color: var(--rose-700);">
+                        Tổng chi phí: <span id="exp-total-val">0đ</span>
+                    </div>
+                </div>
+
+                <!-- Dòng Còn lại (Lợi nhuận chia) -->
+                <div class="summary-banner">
+                    <div>
+                        <div class="lbl">CÒN LẠI (LỢI NHUẬN CHIA)</div>
+                        <div style="font-size: 11px; color: #dbeafe;">= Tổng tiền thu − Tổng chi phí</div>
+                    </div>
+                    <div class="val" id="exp-remaining-val">0đ</div>
+                </div>
+            </div>
+
+            <!-- Bảng Chia Sẻ Lợi Nhuận 3 Bên -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 13px 14px; border-bottom: 1px solid var(--slate-200);" class="flex-between">
+                    <div>
+                        <h3 class="card-title">🤝 Bảng Chia Sẻ Lợi Nhuận</h3>
+                        <div style="font-size: 11px; color: var(--slate-500);">Chị Nhân (25%) • Chị Hưng (25%) • Thảo Huế (50%)</div>
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="openSettlementImageModal()">
+                        🖼️ Xuất ảnh Quyết Toán (Zalo)
+                    </button>
+                </div>
+
+                <div class="table-wrap" style="border: none; border-radius: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Người nhận</th>
+                                <th class="text-center">Tỷ lệ</th>
+                                <th class="text-right">Tháng này</th>
+                                <th class="text-right">Tháng trước</th>
+                                <th class="text-right">Tổng cộng</th>
+                                <th class="text-center">Đã chia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shares-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: LỊCH SỬ & TỔNG HỢP NĂM              -->
+        <!-- ========================================== -->
+        <section id="tab-history" class="hidden">
+            <div class="card">
+                <div class="flex-between">
+                    <h3 class="card-title">📊 Báo Cáo Tổng Hợp Năm</h3>
+                    <select id="history-year-select" class="select" style="width: auto; font-weight: 800; color: var(--brand-900);" onchange="renderHistoryTab()">
+                        <option value="2025">Năm 2025</option>
+                        <option value="2026" selected>Năm 2026</option>
+                        <option value="2027">Năm 2027</option>
+                        <option value="2028">Năm 2028</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- KPI Cả Năm -->
+            <div class="kpi-grid">
+                <div class="kpi-box total">
+                    <div class="kpi-label">Doanh thu năm</div>
+                    <div class="kpi-value" id="yr-kpi-rev">0đ</div>
+                    <div class="kpi-sub" id="yr-kpi-months">0 tháng</div>
+                </div>
+                <div class="kpi-box unpaid">
+                    <div class="kpi-label">Tổng chi phí</div>
+                    <div class="kpi-value" id="yr-kpi-exp">0đ</div>
+                    <div class="kpi-sub">Chi vận hành</div>
+                </div>
+                <div class="kpi-box paid">
+                    <div class="kpi-label">Lợi nhuận chia</div>
+                    <div class="kpi-value" id="yr-kpi-profit">0đ</div>
+                    <div class="kpi-sub">Còn lại cả năm</div>
+                </div>
+            </div>
+
+            <!-- Tổng phần chia cả năm của từng người -->
+            <div class="kpi-grid" id="yr-shares-kpi"></div>
+
+            <!-- Biểu đồ cột Doanh thu & Lợi nhuận -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Biểu đồ Doanh thu & Lợi nhuận</h3>
+                    <div style="font-size: 11px; display: flex; gap: 10px;">
+                        <span style="color: var(--brand-600); font-weight: 700;">■ Doanh thu</span>
+                        <span style="color: var(--emerald-600); font-weight: 700;">■ Còn lại</span>
+                    </div>
+                </div>
+                <div id="year-chart" class="chart-box"></div>
+            </div>
+
+            <!-- Bảng Lịch sử từng tháng -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 12px 14px; border-bottom: 1px solid var(--slate-200);">
+                    <h3 class="card-title">Lịch sử từng tháng đã lưu</h3>
+                </div>
+                <div class="table-wrap" style="border: none; border-radius: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tháng</th>
+                                <th class="text-right">Doanh thu</th>
+                                <th class="text-right">Chi phí</th>
+                                <th class="text-right">Còn lại</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-months-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bảng Tổng hợp cả năm theo từng phòng -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 12px 14px; border-bottom: 1px solid var(--slate-200);">
+                    <h3 class="card-title">Tổng hợp cả năm theo từng phòng</h3>
+                </div>
+                <div class="table-wrap" style="border: none; border-radius: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Phòng</th>
+                                <th class="text-right">Điện (kWh)</th>
+                                <th class="text-right">Nước (m³)</th>
+                                <th class="text-right">Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-rooms-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: EXCEL & CÀI ĐẶT                     -->
+        <!-- ========================================== -->
+        <section id="tab-settings" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📥 Xuất & Nhập File Excel (.xlsx / .xls)</h3>
+                </div>
+                <p style="font-size: 12px; color: var(--slate-600); margin: 0 0 10px;">
+                    Xuất Excel Tháng tự động tạo <strong>2 sheet riêng biệt</strong> (Bảng 12 phòng + Bảng Chi phí & Chia lợi nhuận). Tự động chuyển sang Excel XML (<code>.xls</code>) nhiều sheet nếu mất mạng.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+                    <button class="btn btn-success btn-block" onclick="exportExcelMonth()">
+                        📄 <span id="btn-export-month-label">Xuất Excel Tháng 11/2026 (2 Sheet)</span>
+                    </button>
+                    <button class="btn btn-primary btn-block" onclick="exportExcelYear()">
+                        📚 <span id="btn-export-year-label">Xuất Excel Cả Năm 2026 (Nhiều Sheet)</span>
+                    </button>
+                    <label class="btn btn-outline btn-block" style="cursor: pointer;">
+                        📤 Nhập dữ liệu 12 phòng từ file Excel (.xlsx) vào tháng đang xem
+                        <input type="file" id="excel-import-file" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importExcelFile(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">💾 Sao lưu & Khôi phục toàn bộ dữ liệu (JSON)</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button class="btn btn-soft" onclick="exportJSONBackup()">⬇ Tải file sao lưu</button>
+                    <label class="btn btn-outline" style="cursor: pointer;">
+                        ⬆ Khôi phục sao lưu
+                        <input type="file" id="json-import-file" accept=".json" style="display: none;" onchange="importJSONBackup(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚙️ Cài đặt Đơn giá & Ngân hàng VietQR</h3>
+                </div>
+                <div class="form-group">
+                    <label>Tên Nhà Trọ</label>
+                    <input type="text" id="cfg-name" class="input">
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Giá điện (đ/kWh)</label>
+                        <input type="number" id="cfg-elec" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Giá nước (đ/m³)</label>
+                        <input type="number" id="cfg-water" class="input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Miễn phí nước đầu (m³)</label>
+                        <input type="number" id="cfg-free-water" class="input" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Phí khác mặc định (đ)</label>
+                        <input type="number" id="cfg-extra" class="input" min="0">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mã Ngân hàng (VCB...)</label>
+                        <input type="text" id="cfg-bank-code" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Mã BIN NAPAS (VCB = 970436)</label>
+                        <input type="text" id="cfg-bank-bin" class="input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Số tài khoản</label>
+                        <input type="text" id="cfg-bank-acc" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Chủ tài khoản (không dấu)</label>
+                        <input type="text" id="cfg-bank-owner" class="input">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION (5 TABS)                 -->
+    <!-- ========================================== -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button class="nav-item active" id="nav-rooms" onclick="switchTab('rooms')">
+                <span class="nav-ico">🏠</span>
+                <span>Phòng</span>
+            </button>
+            <button class="nav-item" id="nav-quick" onclick="switchTab('quick')">
+                <span class="nav-ico">⚡</span>
+                <span>Nhập nhanh</span>
+            </button>
+            <button class="nav-item" id="nav-expenses" onclick="switchTab('expenses')">
+                <span class="nav-ico">💰</span>
+                <span>Chi phí & Chia</span>
+            </button>
+            <button class="nav-item" id="nav-history" onclick="switchTab('history')">
+                <span class="nav-ico">📊</span>
+                <span>Lịch sử & Năm</span>
+            </button>
+            <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+                <span class="nav-ico">⚙️</span>
+                <span>Excel & CĐ</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: SỬA PHÒNG                         -->
+    <!-- ========================================== -->
+    <div id="modal-edit-room" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="edit-modal-title">Sửa Phòng</h3>
+                <button class="modal-close" onclick="closeModal('modal-edit-room')">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-room-index">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tên người thuê</label>
+                        <input type="text" id="edit-tenant" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Tiền phòng (đ)</label>
+                        <input type="number" id="edit-rent" class="input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Điện cũ (kWh)</label>
+                        <input type="number" id="edit-dien-cu" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Điện mới (kWh)</label>
+                        <input type="number" id="edit-dien-moi" class="input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nước cũ (m³)</label>
+                        <input type="number" id="edit-nuoc-cu" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Nước mới (m³)</label>
+                        <input type="number" id="edit-nuoc-moi" class="input">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nợ cũ (đ)</label>
+                        <input type="number" id="edit-no-cu" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label>Phí khác (đ)</label>
+                        <input type="number" id="edit-phi-khac" class="input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline" onclick="closeModal('modal-edit-room')">Hủy</button>
+                <button class="btn btn-primary" onclick="saveRoomEdit()">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: HÓA ĐƠN & VIETQR                  -->
+    <!-- ========================================== -->
+    <div id="modal-invoice" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="invoice-modal-title">Hóa đơn & Mã VietQR</h3>
+                <button class="modal-close" onclick="closeModal('modal-invoice')">✕</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <canvas id="invoice-canvas" class="hidden"></canvas>
+                <img id="invoice-img" class="preview-img" alt="Hóa đơn tiền trọ">
+                <p style="font-size: 11px; color: var(--slate-500); margin: 0 0 10px;">
+                    📱 Trên iPhone/Safari: <strong>Nhấn giữ trực tiếp vào ảnh</strong> để Lưu hoặc gửi Zalo.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button class="btn btn-primary" onclick="downloadInvoicePNG()">⬇ Tải ảnh PNG</button>
+                    <button class="btn btn-success" onclick="copyZaloText()">📋 Copy tin nhắn</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: ẢNH BẢNG QUYẾT TOÁN CHI PHÍ & CHIA -->
+    <!-- ========================================== -->
+    <div id="modal-settlement" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="settlement-modal-title">Bảng Quyết Toán Chi Phí & Chia</h3>
+                <button class="modal-close" onclick="closeModal('modal-settlement')">✕</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <canvas id="settlement-canvas" class="hidden"></canvas>
+                <img id="settlement-img" class="preview-img" alt="Bảng quyết toán">
+                <p style="font-size: 11px; color: var(--slate-500); margin: 0 0 10px;">
+                    📱 Nhấn giữ vào ảnh để gửi Zalo cho Chị Nhân & Chị Hưng đối chiếu.
+                </p>
+                <button class="btn btn-primary btn-block" onclick="downloadSettlementPNG()">⬇ Tải ảnh Bảng Quyết Toán (PNG)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: TẠO / CHUYỂN THÁNG MỚI            -->
+    <!-- ========================================== -->
+    <div id="modal-new-month" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Tạo / Chuyển Sang Tháng Mới</h3>
+                <button class="modal-close" onclick="closeModal('modal-new-month')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tháng mới</label>
+                        <select id="nm-month" class="select">
+                            <option value="1">Tháng 1</option>
+                            <option value="2">Tháng 2</option>
+                            <option value="3">Tháng 3</option>
+                            <option value="4">Tháng 4</option>
+                            <option value="5">Tháng 5</option>
+                            <option value="6">Tháng 6</option>
+                            <option value="7">Tháng 7</option>
+                            <option value="8">Tháng 8</option>
+                            <option value="9">Tháng 9</option>
+                            <option value="10">Tháng 10</option>
+                            <option value="11">Tháng 11</option>
+                            <option value="12">Tháng 12</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Năm</label>
+                        <select id="nm-year" class="select">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p style="font-size: 12px; color: var(--slate-600); margin: 4px 0 10px;">
+                    Dữ liệu tháng cũ (<strong id="nm-source-label"></strong>) vẫn được giữ nguyên trong mục Lịch sử.
+                </p>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="nm-rollover-meters" checked>
+                    <div>
+                        <strong>Tự động đẩy Điện mới → cũ, Nước mới → cũ</strong>
+                        <div style="color: var(--slate-500); font-size: 11px;">Xóa trống ô mới để sẵn sàng nhập (phòng chưa có số mới sẽ giữ nguyên số cũ).</div>
+                    </div>
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="nm-carry-debt" checked>
+                    <div>
+                        <strong>Chuyển tiền phòng chưa thanh toán sang Nợ cũ</strong>
+                        <div style="color: var(--slate-500); font-size: 11px;">Phòng đã thanh toán đặt lại Nợ cũ = 0 và trạng thái Chưa thu.</div>
+                    </div>
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="nm-carry-exp-shares" checked>
+                    <div>
+                        <strong>Giữ chi phí cố định & kết chuyển tiền chưa chia</strong>
+                        <div style="color: var(--slate-500); font-size: 11px;">Giữ Tiền quản lý (500k), Tiền công an (500k) và chuyển Tổng chưa chia của Chị Nhân / Chị Hưng sang "Tháng trước".</div>
+                    </div>
+                </label>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline" onclick="closeModal('modal-new-month')">Hủy</button>
+                <button class="btn btn-success" onclick="confirmCreateNewMonth()">Tạo Tháng Mới</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: XÁC NHẬN XÓA THÁNG                -->
+    <!-- ========================================== -->
+    <div id="modal-confirm-delete" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width: 360px;">
+            <div class="modal-head">
+                <h3>Xác nhận xóa tháng</h3>
+                <button class="modal-close" onclick="closeModal('modal-confirm-delete')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="delete-confirm-text" style="margin: 0; font-size: 13px; color: var(--slate-700);"></p>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline" onclick="closeModal('modal-confirm-delete')">Hủy</button>
+                <button class="btn btn-danger" onclick="executeDeleteMonth()">Xóa tháng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT HOÀN CHỈNH                      -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY = 'NHA_TRO_THAO_LINH_V6';
+
+        const DEFAULT_CONFIG = {
+            tenNhaTro: 'Nhà Trọ Thảo Linh',
+            giaDien: 3500,
+            giaNuoc: 5000,
+            freeWater: 3,
+            phiKhacMacDinh: 0,
+            bankCode: 'VCB',
+            bankBin: '970436',
+            bankAcc: '9977009934',
+            bankOwner: 'Ngo Tri Thao'
+        };
+
+        const DEFAULT_ROOMS_2026_11 = [
+            { maPhong: '1A', tenKhach: 'Phi Hùng',    tienPhong: 2000000, dienCu: 566,  dienMoi: 750,  nuocCu: 20, nuocMoi: 22, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '2A', tenKhach: 'Văn - Huệ',   tienPhong: 1800000, dienCu: 843,  dienMoi: 992,  nuocCu: 57, nuocMoi: 77, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '3A', tenKhach: 'Bách',        tienPhong: 1800000, dienCu: 477,  dienMoi: 551,  nuocCu: 38, nuocMoi: 44, noCu: 0, phiKhac: 0, daThanhToan: false },
+            { maPhong: '4A', tenKhach: 'Diễm',        tienPhong: 1800000, dienCu: 1065, dienMoi: 1171, nuocCu: 55, nuocMoi: 61, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '5A', tenKhach: 'Thành Trung', tienPhong: 1800000, dienCu: 893,  dienMoi: 1019, nuocCu: 38, nuocMoi: 41, noCu: 0, phiKhac: 0, daThanhToan: false },
+            { maPhong: '6A', tenKhach: 'Phi - Hậu',   tienPhong: 1800000, dienCu: 960,  dienMoi: 1081, nuocCu: 27, nuocMoi: 31, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '1B', tenKhach: 'Trang',       tienPhong: 2000000, dienCu: 1032, dienMoi: 1108, nuocCu: 24, nuocMoi: 25, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '2B', tenKhach: 'Hoa',         tienPhong: 1800000, dienCu: 1411, dienMoi: 1599, nuocCu: 74, nuocMoi: 78, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '3B', tenKhach: 'Ngân Hà',     tienPhong: 1800000, dienCu: 679,  dienMoi: 699,  nuocCu: 83, nuocMoi: 86, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '4B', tenKhach: 'Hiếu',        tienPhong: 1800000, dienCu: 837,  dienMoi: 914,  nuocCu: 41, nuocMoi: 47, noCu: 0, phiKhac: 0, daThanhToan: false },
+            { maPhong: '5B', tenKhach: 'Quân',        tienPhong: 1800000, dienCu: 671,  dienMoi: 730,  nuocCu: 21, nuocMoi: 25, noCu: 0, phiKhac: 0, daThanhToan: true  },
+            { maPhong: '6B', tenKhach: 'Trang',       tienPhong: 1800000, dienCu: 744,  dienMoi: 827,  nuocCu: 53, nuocMoi: 60, noCu: 0, phiKhac: 0, daThanhToan: false }
+        ];
+
+        const DEFAULT_EXPENSES_2026_11 = [
+            { name: 'Tiền anh quản lý nhà trọ', amount: 500000, fixed: true },
+            { name: 'Tiền công an', amount: 500000, fixed: true },
+            { name: 'Tiền điện đóng điện lực', amount: 3848170, fixed: false },
+            { name: 'Công Hướng tìm phòng', amount: 0, fixed: false },
+            { name: 'Chi phí đi lại + sửa phòng', amount: 0, fixed: false }
+        ];
+
+        const DEFAULT_SHARES_2026_11 = [
+            { name: 'Chị Nhân', rate: 25, prevAmount: 0, paid: false },
+            { name: 'Chị Hưng', rate: 25, prevAmount: 10620395, paid: false },
+            { name: 'Thảo Huế', rate: 50, prevAmount: 0, paid: true }
+        ];
+
+        function createDefaultMonth202611() {
+            return {
+                rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS_2026_11)),
+                expenses: JSON.parse(JSON.stringify(DEFAULT_EXPENSES_2026_11)),
+                shares: JSON.parse(JSON.stringify(DEFAULT_SHARES_2026_11)),
+                revenueBasis: 'total' // 'total' = Tổng phải thu, 'paid' = Tổng thực thu
+            };
+        }
+
+        let state = {
+            config: { ...DEFAULT_CONFIG },
+            currentKey: '2026-11',
+            months: {
+                '2026-11': createDefaultMonth202611()
+            },
+            activeTab: 'rooms',
+            roomFilter: 'all',
+            quickMode: 'manual',
+            quickFilter: 'all',
+            editOldUnlocked: false,
+            activeInvoiceIndex: 0,
+            pendingDeleteKey: null,
+            storageAvailable: true,
+            parsedPasteRows: []
+        };
+
+        /* ================= 1. STORAGE AN TOÀN ================= */
+        function checkStorage() {
+            try {
+                const k = '__tl_v6_test__';
+                window.localStorage.setItem(k, '1');
+                window.localStorage.removeItem(k);
+                state.storageAvailable = true;
+            } catch (e) {
+                state.storageAvailable = false;
+                document.getElementById('storage-warning-banner').classList.remove('hidden');
+            }
+        }
+
+        function saveState() {
+            if (!state.storageAvailable) return;
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    config: state.config,
+                    currentKey: state.currentKey,
+                    months: state.months
+                }));
+            } catch (e) {
+                state.storageAvailable = false;
+                document.getElementById('storage-warning-banner').classList.remove('hidden');
+            }
+        }
+
+        function loadState() {
+            if (!state.storageAvailable) return;
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
+                    state.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
+                    state.months = parsed.months;
+                    // Đảm bảo mỗi tháng đều có đủ cấu trúc rooms, expenses, shares
+                    Object.keys(state.months).forEach(k => {
+                        const m = state.months[k];
+                        if (!m.expenses) m.expenses = JSON.parse(JSON.stringify(DEFAULT_EXPENSES_2026_11));
+                        if (!m.shares) m.shares = JSON.parse(JSON.stringify(DEFAULT_SHARES_2026_11));
+                        if (!m.revenueBasis) m.revenueBasis = 'total';
+                    });
+                    state.currentKey = parsed.currentKey && state.months[parsed.currentKey]
+                        ? parsed.currentKey
+                        : Object.keys(state.months).sort().pop();
+                }
+            } catch (e) {
+                // Giữ dữ liệu mặc định
+            }
+        }
+
+        /* ================= 2. TIỆN ÍCH CHUNG ================= */
+        function formatVND(num) {
+            return Math.round(Number(num) || 0).toLocaleString('vi-VN') + 'đ';
+        }
+
+        function formatNum(num) {
+            return Math.round(Number(num) || 0).toLocaleString('vi-VN');
+        }
+
+        function makePeriodKey(year, month) {
+            return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        function parsePeriodKey(key) {
+            const [y, m] = key.split('-').map(Number);
+            return { year: y, month: m };
+        }
+
+        function getCurrentMonthObj() {
+            if (!state.months[state.currentKey]) {
+                state.months[state.currentKey] = createDefaultMonth202611();
+            }
+            return state.months[state.currentKey];
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = `toast ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        /* ================= 3. TÍNH TOÁN PHÒNG & CHI PHÍ ================= */
+        function calcRoom(room) {
+            const cfg = state.config;
+            const dCu = Number(room.dienCu) || 0;
+            const hasDMoi = room.dienMoi !== '' && room.dienMoi !== null && room.dienMoi !== undefined;
+            const dMoi = hasDMoi ? Number(room.dienMoi) : null;
+
+            const nCu = Number(room.nuocCu) || 0;
+            const hasNMoi = room.nuocMoi !== '' && room.nuocMoi !== null && room.nuocMoi !== undefined;
+            const nMoi = hasNMoi ? Number(room.nuocMoi) : null;
+
+            const elecInvalid = hasDMoi && dMoi < dCu;
+            const waterInvalid = hasNMoi && nMoi < nCu;
+
+            const dienTieuThu = (hasDMoi && !elecInvalid) ? (dMoi - dCu) : 0;
+            const nuocThucDung = (hasNMoi && !waterInvalid) ? (nMoi - nCu) : 0;
+            const freeW = Math.max(0, Number(cfg.freeWater) || 0);
+            const nuocTinhTien = Math.max(0, nuocThucDung - freeW);
+            const isFreeWater = hasNMoi && !waterInvalid && nuocThucDung <= freeW;
+
+            const tienDien = dienTieuThu * (Number(cfg.giaDien) || 0);
+            const tienNuoc = nuocTinhTien * (Number(cfg.giaNuoc) || 0);
+            const tienPhong = Number(room.tienPhong) || 0;
+            const noCu = Number(room.noCu) || 0;
+            const phiKhac = Number(room.phiKhac) || 0;
+            const tongCong = tienPhong + tienDien + tienNuoc + noCu + phiKhac;
+
+            return {
+                hasDMoi, hasNMoi, dCu, dMoi, nCu, nMoi,
+                elecInvalid, waterInvalid,
+                dienTieuThu, nuocThucDung, nuocTinhTien, isFreeWater,
+                tienDien, tienNuoc, tienPhong, noCu, phiKhac, tongCong
+            };
+        }
+
+        function calcMonthSummary(monthObj) {
+            let totalDue = 0, totalPaid = 0, totalUnpaid = 0, paidCount = 0;
+            monthObj.rooms.forEach(r => {
+                const c = calcRoom(r);
+                totalDue += c.tongCong;
+                if (r.daThanhToan) { totalPaid += c.tongCong; paidCount++; }
+                else { totalUnpaid += c.tongCong; }
+            });
+            const revenue = monthObj.revenueBasis === 'paid' ? totalPaid : totalDue;
+            const totalExpenses = (monthObj.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const remaining = revenue - totalExpenses;
+
+            const shareDetails = (monthObj.shares || []).map(sh => {
+                const thisMonth = Math.round(remaining * (Number(sh.rate) || 0) / 100);
+                const prev = Number(sh.prevAmount) || 0;
+                return {
+                    ...sh,
+                    thisMonth,
+                    total: thisMonth + prev
+                };
+            });
+
+            return { totalDue, totalPaid, totalUnpaid, paidCount, revenue, totalExpenses, remaining, shareDetails };
+        }
+
+        /* ================= 4. ĐIỀU HƯỚNG & HEADER ================= */
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['rooms', 'quick', 'expenses', 'history', 'settings'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+            if (tab === 'rooms') renderRoomsTab();
+            if (tab === 'quick' && state.quickMode === 'manual') renderQuickTable();
+            if (tab === 'expenses') renderExpensesTab();
+            if (tab === 'history') renderHistoryTab();
+            if (tab === 'settings') renderSettingsForm();
+        }
+
+        function syncHeaderUI() {
+            const { year, month } = parsePeriodKey(state.currentKey);
+            document.getElementById('header-motel-name').textContent = state.config.tenNhaTro;
+            document.getElementById('header-month-select').value = String(month);
+            document.getElementById('header-year-select').value = String(year);
+            document.getElementById('quick-free-water-note').textContent = state.config.freeWater;
+            document.getElementById('paste-free-water-note').textContent = state.config.freeWater;
+            document.getElementById('btn-export-month-label').textContent = `Xuất Excel Tháng ${month}/${year} (2 Sheet)`;
+            document.getElementById('btn-export-year-label').textContent = `Xuất Excel Cả Năm ${year} (Nhiều Sheet)`;
+        }
+
+        function onHeaderPeriodChange() {
+            const m = Number(document.getElementById('header-month-select').value);
+            const y = Number(document.getElementById('header-year-select').value);
+            const targetKey = makePeriodKey(y, m);
+            if (state.months[targetKey]) {
+                state.currentKey = targetKey;
+                saveState();
+                refreshAllViews();
+                showToast(`Đã mở Tháng ${m}/${y}`, 'info');
+            } else {
+                openNewMonthModal(y, m);
+                syncHeaderUI();
+            }
+        }
+
+        function stepMonth(delta) {
+            let { year, month } = parsePeriodKey(state.currentKey);
+            month += delta;
+            if (month > 12) { month = 1; year++; }
+            if (month < 1)  { month = 12; year--; }
+            const targetKey = makePeriodKey(year, month);
+            if (state.months[targetKey]) {
+                state.currentKey = targetKey;
+                saveState();
+                refreshAllViews();
+            } else {
+                openNewMonthModal(year, month);
+            }
+        }
+
+        function openNewMonthModal(presetYear, presetMonth) {
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const nextM = presetMonth || (month === 12 ? 1 : month + 1);
+            const nextY = presetYear || (month === 12 ? year + 1 : year);
+
+            document.getElementById('nm-month').value = String(nextM);
+            document.getElementById('nm-year').value = String(nextY);
+            document.getElementById('nm-source-label').textContent = `Tháng ${month}/${year}`;
+            document.getElementById('nm-rollover-meters').checked = true;
+            document.getElementById('nm-carry-debt').checked = true;
+            document.getElementById('nm-carry-exp-shares').checked = true;
+            openModal('modal-new-month');
+        }
+
+        function confirmCreateNewMonth() {
+            const m = Number(document.getElementById('nm-month').value);
+            const y = Number(document.getElementById('nm-year').value);
+            const newKey = makePeriodKey(y, m);
+
+            const rollover = document.getElementById('nm-rollover-meters').checked;
+            const carryDebt = document.getElementById('nm-carry-debt').checked;
+            const carryExpShares = document.getElementById('nm-carry-exp-shares').checked;
+
+            const src = getCurrentMonthObj();
+            const srcSum = calcMonthSummary(src);
+
+            const newRooms = src.rooms.map(r => {
+                const c = calcRoom(r);
+                let nextDCu = r.dienCu, nextDMoi = r.dienMoi;
+                let nextNCu = r.nuocCu, nextNMoi = r.nuocMoi;
+
+                if (rollover) {
+                    if (c.hasDMoi && !c.elecInvalid) nextDCu = c.dMoi;
+                    nextDMoi = '';
+                    if (c.hasNMoi && !c.waterInvalid) nextNCu = c.nMoi;
+                    nextNMoi = '';
+                }
+
+                return {
+                    maPhong: r.maPhong,
+                    tenKhach: r.tenKhach,
+                    tienPhong: r.tienPhong,
+                    dienCu: nextDCu,
+                    dienMoi: nextDMoi,
+                    nuocCu: nextNCu,
+                    nuocMoi: nextNMoi,
+                    noCu: (carryDebt && !r.daThanhToan) ? c.tongCong : 0,
+                    phiKhac: Number(state.config.phiKhacMacDinh) || 0,
+                    daThanhToan: false
+                };
+            });
+
+            const newExpenses = [
+                { name: 'Tiền anh quản lý nhà trọ', amount: carryExpShares ? 500000 : 0, fixed: true },
+                { name: 'Tiền công an', amount: carryExpShares ? 500000 : 0, fixed: true },
+                { name: 'Tiền điện đóng điện lực', amount: 0, fixed: false },
+                { name: 'Công Hướng tìm phòng', amount: 0, fixed: false },
+                { name: 'Chi phí đi lại + sửa phòng', amount: 0, fixed: false }
+            ];
+
+            const newShares = srcSum.shareDetails.map(sh => {
+                const isThaoHue = sh.name.toLowerCase().includes('thảo');
+                const carryPrev = (carryExpShares && !sh.paid && !isThaoHue) ? sh.total : 0;
+                return {
+                    name: sh.name,
+                    rate: sh.rate,
+                    prevAmount: carryPrev,
+                    paid: isThaoHue
+                };
+            });
+
+            state.months[newKey] = {
+                rooms: newRooms,
+                expenses: newExpenses,
+                shares: newShares,
+                revenueBasis: src.revenueBasis || 'total'
+            };
+            state.currentKey = newKey;
+            saveState();
+            closeModal('modal-new-month');
+            refreshAllViews();
+            showToast(`Đã tạo Tháng ${m}/${y} thành công!`, 'success');
+        }
+
+        /* ================= 5. TAB 1: PHÒNG ================= */
+        function setRoomFilter(filter) {
+            state.roomFilter = filter;
+            ['all', 'A', 'B', 'unpaid'].forEach(f => {
+                document.getElementById(`filter-${f}`).classList.toggle('active', f === filter);
+            });
+            renderRoomsTab();
+        }
+
+        function renderRoomsTab() {
+            const mObj = getCurrentMonthObj();
+            const sum = calcMonthSummary(mObj);
+            const totalRooms = mObj.rooms.length;
+            const unpaidCount = totalRooms - sum.paidCount;
+
+            document.getElementById('kpi-total').textContent = formatVND(sum.totalDue);
+            document.getElementById('kpi-total-count').textContent = `${totalRooms} phòng`;
+            document.getElementById('kpi-paid').textContent = formatVND(sum.totalPaid);
+            document.getElementById('kpi-paid-count').textContent = `${sum.paidCount} phòng`;
+            document.getElementById('kpi-unpaid').textContent = formatVND(sum.totalUnpaid);
+            document.getElementById('kpi-unpaid-count').textContent = `${unpaidCount} phòng`;
+            document.getElementById('kpi-progress').textContent = `${sum.paidCount}/${totalRooms}`;
+
+            const listEl = document.getElementById('room-list');
+            listEl.innerHTML = '';
+
+            mObj.rooms.forEach((r, idx) => {
+                if (state.roomFilter === 'A' && !r.maPhong.endsWith('A')) return;
+                if (state.roomFilter === 'B' && !r.maPhong.endsWith('B')) return;
+                if (state.roomFilter === 'unpaid' && r.daThanhToan) return;
+
+                const c = calcRoom(r);
+                const elecText = !c.hasDMoi
+                    ? `<span style="color:var(--slate-400)">Chưa nhập số mới</span>`
+                    : c.elecInvalid
+                        ? `<span class="tag-err">${c.dCu} → ${c.dMoi} (Mới &lt; Cũ)</span>`
+                        : `${c.dCu} → ${c.dMoi} (${c.dienTieuThu} kWh) = ${formatVND(c.tienDien)}`;
+
+                let waterText = '';
+                if (!c.hasNMoi) {
+                    waterText = `<span style="color:var(--slate-400)">Chưa nhập số mới</span>`;
+                } else if (c.waterInvalid) {
+                    waterText = `<span class="tag-err">${c.nCu} → ${c.nMoi} (Mới &lt; Cũ)</span>`;
+                } else if (c.isFreeWater) {
+                    waterText = `${c.nCu} → ${c.nMoi} (${c.nuocThucDung}m³) <span class="tag-free">Miễn phí ≤${state.config.freeWater}m³</span>`;
+                } else {
+                    waterText = `${c.nCu} → ${c.nMoi} (${c.nuocThucDung}m³ - ${state.config.freeWater}m³ MP = ${c.nuocTinhTien}m³) = ${formatVND(c.tienNuoc)}`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `room-card ${r.daThanhToan ? 'is-paid' : ''}`;
+                card.innerHTML = `
+                    <div class="room-top">
+                        <div class="room-id-wrap">
+                            <div class="room-badge">${r.maPhong}</div>
+                            <div>
+                                <div class="room-tenant">${r.tenKhach}</div>
+                                <div class="room-rent-sub">Tiền phòng: ${formatVND(c.tienPhong)}</div>
+                            </div>
+                        </div>
+                        <button class="status-chip ${r.daThanhToan ? 'paid' : 'unpaid'}" onclick="toggleRoomPaid(${idx})">
+                            ${r.daThanhToan ? '✓ Đã đóng' : '● Chưa đóng'}
+                        </button>
+                    </div>
+                    <div class="room-details">
+                        <div class="detail-row"><span class="detail-label">⚡ Điện:</span><span class="detail-val">${elecText}</span></div>
+                        <div class="detail-row"><span class="detail-label">💧 Nước:</span><span class="detail-val">${waterText}</span></div>
+                        ${c.noCu > 0 ? `<div class="detail-row"><span class="detail-label">📌 Nợ cũ:</span><span class="detail-val" style="color:var(--rose-600)">${formatVND(c.noCu)}</span></div>` : ''}
+                        ${c.phiKhac > 0 ? `<div class="detail-row"><span class="detail-label">➕ Phí khác:</span><span class="detail-val">${formatVND(c.phiKhac)}</span></div>` : ''}
+                    </div>
+                    <div class="room-total-row">
+                        <span class="room-total-label">TỔNG CỘNG</span>
+                        <span class="room-total-amount">${formatVND(c.tongCong)}</span>
+                    </div>
+                    <div class="room-actions">
+                        <button class="btn btn-outline" onclick="openEditRoomModal(${idx})">✏️ Sửa</button>
+                        <button class="btn btn-primary" onclick="openInvoiceModal(${idx})">🧾 Hóa đơn & QR</button>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function toggleRoomPaid(idx) {
+            const rooms = getCurrentMonthObj().rooms;
+            rooms[idx].daThanhToan = !rooms[idx].daThanhToan;
+            saveState();
+            renderRoomsTab();
+            showToast(`Phòng ${rooms[idx].maPhong}: ${rooms[idx].daThanhToan ? 'Đã thanh toán' : 'Chưa thanh toán'}`, rooms[idx].daThanhToan ? 'success' : 'info');
+        }
+
+        function openEditRoomModal(idx) {
+            const r = getCurrentMonthObj().rooms[idx];
+            document.getElementById('edit-room-index').value = idx;
+            document.getElementById('edit-modal-title').textContent = `Sửa thông tin Phòng ${r.maPhong}`;
+            document.getElementById('edit-tenant').value = r.tenKhach;
+            document.getElementById('edit-rent').value = r.tienPhong;
+            document.getElementById('edit-dien-cu').value = r.dienCu;
+            document.getElementById('edit-dien-moi').value = r.dienMoi;
+            document.getElementById('edit-nuoc-cu').value = r.nuocCu;
+            document.getElementById('edit-nuoc-moi').value = r.nuocMoi;
+            document.getElementById('edit-no-cu').value = r.noCu || 0;
+            document.getElementById('edit-phi-khac').value = r.phiKhac || 0;
+            openModal('modal-edit-room');
+        }
+
+        function saveRoomEdit() {
+            const idx = Number(document.getElementById('edit-room-index').value);
+            const r = getCurrentMonthObj().rooms[idx];
+            r.tenKhach = document.getElementById('edit-tenant').value.trim() || r.tenKhach;
+            r.tienPhong = Number(document.getElementById('edit-rent').value) || 0;
+            r.dienCu = Number(document.getElementById('edit-dien-cu').value) || 0;
+            const dm = document.getElementById('edit-dien-moi').value;
+            r.dienMoi = dm === '' ? '' : Number(dm);
+            r.nuocCu = Number(document.getElementById('edit-nuoc-cu').value) || 0;
+            const nm = document.getElementById('edit-nuoc-moi').value;
+            r.nuocMoi = nm === '' ? '' : Number(nm);
+            r.noCu = Number(document.getElementById('edit-no-cu').value) || 0;
+            r.phiKhac = Number(document.getElementById('edit-phi-khac').value) || 0;
+
+            saveState();
+            closeModal('modal-edit-room');
+            refreshAllViews();
+            showToast(`Đã lưu thông tin Phòng ${r.maPhong}`, 'success');
+        }
+
+        /* ================= 6. VIETQR OFFLINE & HÓA ĐƠN ================= */
+        function crc16CCITT(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= str.charCodeAt(i) << 8;
+                for (let j = 0; j < 8; j++) {
+                    if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    else crc = (crc << 1) & 0xFFFF;
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        function tlv(id, value) {
+            const val = String(value);
+            return `${id}${String(val.length).padStart(2, '0')}${val}`;
+        }
+
+        function buildVietQRString(bin, accountNo, amount, addInfo) {
+            const cleanAcc = String(accountNo).trim();
+            const cleanBin = String(bin).trim();
+            const cleanInfo = String(addInfo).replace(/[^\x20-\x7E]/g, '').slice(0, 60);
+            const amtStr = String(Math.max(0, Math.round(Number(amount) || 0)));
+
+            const beneficiary = tlv('00', cleanBin) + tlv('01', cleanAcc);
+            const merchantAccount = tlv('00', 'A000000727') + tlv('01', beneficiary) + tlv('02', 'QRIBFTTA');
+
+            let payload = '';
+            payload += tlv('00', '01');
+            payload += tlv('01', Number(amtStr) > 0 ? '12' : '11');
+            payload += tlv('38', merchantAccount);
+            payload += tlv('53', '704');
+            if (Number(amtStr) > 0) payload += tlv('54', amtStr);
+            payload += tlv('58', 'VN');
+            if (cleanInfo) payload += tlv('62', tlv('08', cleanInfo));
+            payload += '6304';
+            return payload + crc16CCITT(payload);
+        }
+
+        function openInvoiceModal(idx) {
+            state.activeInvoiceIndex = idx;
+            const r = getCurrentMonthObj().rooms[idx];
+            const c = calcRoom(r);
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const cfg = state.config;
+
+            document.getElementById('invoice-modal-title').textContent = `Hóa đơn Phòng ${r.maPhong} — T${month}/${year}`;
+
+            const canvas = document.getElementById('invoice-canvas');
+            const W = 760, H = 1040;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(0, 0, W, 148);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(cfg.tenNhaTro.toUpperCase(), W / 2, 62);
+
+            ctx.fillStyle = '#bfdbfe';
+            ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(`THÔNG BÁO TIỀN PHÒNG THÁNG ${month}/${year}`, W / 2, 108);
+
+            ctx.fillStyle = '#eff6ff';
+            ctx.fillRect(40, 175, W - 80, 84);
+            ctx.strokeStyle = '#bfdbfe';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(40, 175, W - 80, 84);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText(`PHÒNG ${r.maPhong}`, 64, 227);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(`Khách thuê: ${r.tenKhach}`, W - 64, 226);
+
+            let y = 305;
+            const drawRow = (label, detail, amount, color = '#0f172a') => {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 22px sans-serif';
+                ctx.fillText(label, 48, y);
+
+                if (detail) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '500 18px sans-serif';
+                    ctx.fillText(detail, 48, y + 28);
+                }
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = color;
+                ctx.font = 'bold 23px sans-serif';
+                ctx.fillText(amount, W - 48, y + (detail ? 8 : 0));
+
+                y += detail ? 68 : 48;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(48, y - 16);
+                ctx.lineTo(W - 48, y - 16);
+                ctx.stroke();
+            };
+
+            drawRow('1. Tiền phòng', '', formatVND(c.tienPhong));
+
+            const elecDesc = c.hasDMoi
+                ? `(${c.dMoi} - ${c.dCu}) = ${c.dienTieuThu} kWh × ${formatNum(cfg.giaDien)}đ`
+                : 'Chưa nhập chỉ số mới';
+            drawRow('2. Tiền điện', elecDesc, formatVND(c.tienDien));
+
+            let waterDesc = 'Chưa nhập chỉ số mới';
+            if (c.hasNMoi) {
+                waterDesc = c.isFreeWater
+                    ? `(${c.nMoi} - ${c.nCu}) = ${c.nuocThucDung}m³ (Miễn phí ${cfg.freeWater}m³ đầu)`
+                    : `(${c.nMoi} - ${c.nCu} - ${cfg.freeWater}m³ MP) = ${c.nuocTinhTien}m³ × ${formatNum(cfg.giaNuoc)}đ`;
+            }
+            drawRow('3. Tiền nước', waterDesc, formatVND(c.tienNuoc));
+
+            if (c.noCu > 0) drawRow('4. Nợ cũ chuyển sang', '', formatVND(c.noCu), '#be123c');
+            if (c.phiKhac > 0) drawRow('Phí khác', '', formatVND(c.phiKhac));
+
+            y += 10;
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(40, y - 34, W - 80, 68);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('TỔNG CỘNG THANH TOÁN', 62, y + 8);
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 32px sans-serif';
+            ctx.fillText(formatVND(c.tongCong), W - 62, y + 10);
+
+            const qrTop = y + 58;
+            const mmStr = String(month).padStart(2, '0');
+            const addInfo = `Phong ${r.maPhong} Thanh toan tien tro thang ${mmStr}`;
+            const qrData = buildVietQRString(cfg.bankBin, cfg.bankAcc, c.tongCong, addInfo);
+
+            const qrSize = 260;
+            const qrX = (W - qrSize) / 2;
+
+            if (typeof QRious !== 'undefined') {
+                const qr = new QRious({ value: qrData, size: qrSize, level: 'M', background: '#ffffff', foreground: '#0f172a' });
+                ctx.drawImage(qr.canvas, qrX, qrTop, qrSize, qrSize);
+            } else {
+                ctx.strokeStyle = '#94a3b8';
+                ctx.strokeRect(qrX, qrTop, qrSize, qrSize);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.font = '16px sans-serif';
+                ctx.fillText('QR Offline chưa tải được', W / 2, qrTop + qrSize / 2);
+            }
+
+            const infoY = qrTop + qrSize + 34;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(`${cfg.bankCode} — STK: ${cfg.bankAcc}`, W / 2, infoY);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '600 20px sans-serif';
+            ctx.fillText(`Chủ TK: ${cfg.bankOwner}`, W / 2, infoY + 32);
+
+            ctx.fillStyle = '#059669';
+            ctx.font = 'bold 19px sans-serif';
+            ctx.fillText(`Nội dung CK: ${addInfo}`, W / 2, infoY + 64);
+
+            document.getElementById('invoice-img').src = canvas.toDataURL('image/png');
+            openModal('modal-invoice');
+        }
+
+        function downloadInvoicePNG() {
+            const r = getCurrentMonthObj().rooms[state.activeInvoiceIndex];
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const link = document.createElement('a');
+            link.download = `HoaDon_Phong_${r.maPhong}_T${month}_${year}.png`;
+            link.href = document.getElementById('invoice-canvas').toDataURL('image/png');
+            link.click();
+            showToast('Đã tải ảnh hóa đơn PNG!', 'success');
+        }
+
+        function copyZaloText() {
+            const r = getCurrentMonthObj().rooms[state.activeInvoiceIndex];
+            const c = calcRoom(r);
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const cfg = state.config;
+            const mmStr = String(month).padStart(2, '0');
+            const addInfo = `Phong ${r.maPhong} Thanh toan tien tro thang ${mmStr}`;
+
+            const msg = [
+                `🏠 ${cfg.tenNhaTro.toUpperCase()} - THÔNG BÁO TIỀN PHÒNG T${month}/${year}`,
+                `• Phòng: ${r.maPhong} (${r.tenKhach})`,
+                `• Tiền phòng: ${formatVND(c.tienPhong)}`,
+                `• Tiền điện: ${c.dCu} → ${c.dMoi} (${c.dienTieuThu} kWh × ${formatNum(cfg.giaDien)}đ) = ${formatVND(c.tienDien)}`,
+                `• Tiền nước: ${c.nCu} → ${c.nMoi} (${c.nuocThucDung}m³, miễn phí ${cfg.freeWater}m³ đầu, tính ${c.nuocTinhTien}m³) = ${formatVND(c.tienNuoc)}`,
+                c.noCu > 0 ? `• Nợ cũ: ${formatVND(c.noCu)}` : '',
+                `👉 TỔNG CỘNG: ${formatVND(c.tongCong)}`,
+                `💳 Chuyển khoản: ${cfg.bankCode} - ${cfg.bankAcc} (${cfg.bankOwner})`,
+                `📝 Nội dung: ${addInfo}`
+            ].filter(Boolean).join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã copy tin nhắn gửi Zalo!', 'success');
+            } catch (e) {
+                showToast('Không thể copy tự động.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* ================= 7. TAB 2: NHẬP NHANH ================= */
+        function setQuickMode(mode) {
+            state.quickMode = mode;
+            const isPaste = mode === 'paste';
+            document.getElementById('quick-paste-panel').classList.toggle('hidden', !isPaste);
+            document.getElementById('quick-manual-panel').classList.toggle('hidden', isPaste);
+            document.getElementById('qmode-paste').classList.toggle('active', isPaste);
+            document.getElementById('qmode-manual').classList.toggle('active', !isPaste);
+            if (!isPaste) renderQuickTable();
+        }
+
+        function parseCleanNum(str) {
+            if (str === undefined || str === null) return null;
+            const cleaned = String(str).trim().replace(/[,\s]/g, '');
+            if (cleaned === '') return null;
+            const n = Number(cleaned);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function parseExcelPaste() {
+            const raw = document.getElementById('excel-paste-input').value || '';
+            const wrapper = document.getElementById('paste-preview-wrapper');
+            const tbody = document.getElementById('paste-preview-tbody');
+            const statusEl = document.getElementById('paste-preview-status');
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length === 0) {
+                state.parsedPasteRows = [];
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            const overwriteMode = document.querySelector('input[name="paste-overwrite"]:checked').value;
+            const rooms = getCurrentMonthObj().rooms;
+            const roomMap = new Map(rooms.map((r, idx) => [r.maPhong.toUpperCase().trim(), idx]));
+
+            const parsed = [];
+            let seqIdx = 0;
+
+            lines.forEach(line => {
+                let cols = line.includes('\t')
+                    ? line.split('\t').map(s => s.trim())
+                    : line.split(/[,;]+|\s+/).map(s => s.trim());
+                cols = cols.filter(c => c !== '');
+                if (cols.length < 2) return;
+
+                const lower = line.toLowerCase();
+                if ((lower.includes('phòng') || lower.includes('phong') || lower.includes('điện') || lower.includes('dien') || lower.includes('nước')) && !roomMap.has(cols[0].toUpperCase())) {
+                    return;
+                }
+
+                const firstUpper = cols[0].toUpperCase();
+                const isRoomCol = roomMap.has(firstUpper);
+
+                let targetIdx = -1;
+                let dienCu = null, dienMoi = null, nuocCu = null, nuocMoi = null;
+
+                if (cols.length >= 5 && isRoomCol) {
+                    targetIdx = roomMap.get(firstUpper);
+                    dienCu = parseCleanNum(cols[1]); dienMoi = parseCleanNum(cols[2]);
+                    nuocCu = parseCleanNum(cols[3]); nuocMoi = parseCleanNum(cols[4]);
+                } else if (cols.length >= 4 && !isRoomCol) {
+                    if (seqIdx < rooms.length) {
+                        targetIdx = seqIdx++;
+                        dienCu = parseCleanNum(cols[0]); dienMoi = parseCleanNum(cols[1]);
+                        nuocCu = parseCleanNum(cols[2]); nuocMoi = parseCleanNum(cols[3]);
+                    }
+                } else if (cols.length === 3 && isRoomCol) {
+                    targetIdx = roomMap.get(firstUpper);
+                    dienMoi = parseCleanNum(cols[1]); nuocMoi = parseCleanNum(cols[2]);
+                } else if (cols.length === 2 && !isRoomCol) {
+                    if (seqIdx < rooms.length) {
+                        targetIdx = seqIdx++;
+                        dienMoi = parseCleanNum(cols[0]); nuocMoi = parseCleanNum(cols[1]);
+                    }
+                } else if (isRoomCol) {
+                    targetIdx = roomMap.get(firstUpper);
+                    dienMoi = parseCleanNum(cols[1]);
+                    nuocMoi = cols.length >= 3 ? parseCleanNum(cols[2]) : null;
+                }
+
+                if (targetIdx >= 0 && (dienMoi !== null || nuocMoi !== null || dienCu !== null || nuocCu !== null)) {
+                    const orig = rooms[targetIdx];
+                    const finalDCu = (overwriteMode === 'both' && dienCu !== null) ? dienCu : orig.dienCu;
+                    const finalDMoi = dienMoi !== null ? dienMoi : orig.dienMoi;
+                    const finalNCu = (overwriteMode === 'both' && nuocCu !== null) ? nuocCu : orig.nuocCu;
+                    const finalNMoi = nuocMoi !== null ? nuocMoi : orig.nuocMoi;
+
+                    parsed.push({
+                        index: targetIdx, maPhong: orig.maPhong,
+                        dienCu: finalDCu, dienMoi: finalDMoi, nuocCu: finalNCu, nuocMoi: finalNMoi,
+                        previewRoom: { ...orig, dienCu: finalDCu, dienMoi: finalDMoi, nuocCu: finalNCu, nuocMoi: finalNMoi }
+                    });
+                }
+            });
+
+            state.parsedPasteRows = parsed;
+            if (parsed.length === 0) { wrapper.classList.add('hidden'); return; }
+
+            wrapper.classList.remove('hidden');
+            const { year, month } = parsePeriodKey(state.currentKey);
+            statusEl.textContent = `Xem trước: Đã khớp ${parsed.length} phòng`;
+            document.getElementById('btn-apply-paste').textContent = `✓ Áp dụng ${parsed.length} phòng vào T${month}/${year}`;
+
+            tbody.innerHTML = '';
+            parsed.forEach(item => {
+                const c = calcRoom(item.previewRoom);
+                const hasErr = c.elecInvalid || c.waterInvalid;
+                const tr = document.createElement('tr');
+                if (hasErr) tr.className = 'row-err';
+
+                const elecCell = c.elecInvalid
+                    ? `<span class="tag-err">${item.dienCu} → ${item.dienMoi} (⚠ Mới &lt; Cũ)</span>`
+                    : `${item.dienCu} → <strong>${item.dienMoi}</strong> <span style="color:var(--brand-700);font-weight:700">(+${c.dienTieuThu} kWh)</span>`;
+                const waterCell = c.waterInvalid
+                    ? `<span class="tag-err">${item.nuocCu} → ${item.nuocMoi} (⚠ Mới &lt; Cũ)</span>`
+                    : `${item.nuocCu} → <strong>${item.nuocMoi}</strong> <span style="color:${c.isFreeWater ? 'var(--emerald-700)' : 'var(--brand-700)'};font-weight:700">(${c.isFreeWater ? 'MP' : c.nuocTinhTien + 'm³ TT'})</span>`;
+
+                tr.innerHTML = `
+                    <td><strong style="color:var(--brand-900)">${item.maPhong}</strong></td>
+                    <td>${elecCell}</td>
+                    <td>${waterCell}</td>
+                    <td class="text-right"><strong style="color:${hasErr ? 'var(--rose-600)' : 'var(--slate-900)'}">${formatVND(c.tongCong)}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearExcelPaste() {
+            document.getElementById('excel-paste-input').value = '';
+            state.parsedPasteRows = [];
+            document.getElementById('paste-preview-wrapper').classList.add('hidden');
+        }
+
+        function applyExcelPaste() {
+            if (!state.parsedPasteRows.length) return;
+            const rooms = getCurrentMonthObj().rooms;
+            state.parsedPasteRows.forEach(item => {
+                const r = rooms[item.index];
+                r.dienCu = item.dienCu; r.dienMoi = item.dienMoi;
+                r.nuocCu = item.nuocCu; r.nuocMoi = item.nuocMoi;
+            });
+            saveState();
+            const count = state.parsedPasteRows.length;
+            clearExcelPaste();
+            refreshAllViews();
+            showToast(`Đã cập nhật ${count} phòng từ Excel!`, 'success');
+            switchTab('rooms');
+        }
+
+        function setQuickFilter(f) {
+            state.quickFilter = f;
+            ['all', 'A', 'B'].forEach(k => {
+                document.getElementById(`qfilter-${k}`).className = k === f ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+            });
+            renderQuickTable();
+        }
+
+        function toggleEditOldReadings() {
+            state.editOldUnlocked = !state.editOldUnlocked;
+            const btn = document.getElementById('btn-toggle-old');
+            btn.textContent = state.editOldUnlocked ? '🔓 Đang mở khóa số cũ' : '🔒 Mở khóa sửa số cũ';
+            btn.className = state.editOldUnlocked ? 'btn btn-danger btn-sm' : 'btn btn-outline btn-sm';
+            renderQuickTable();
+        }
+
+        function renderQuickTable() {
+            const rooms = getCurrentMonthObj().rooms;
+            const tbody = document.getElementById('quick-table-body');
+            tbody.innerHTML = '';
+
+            rooms.forEach((r, idx) => {
+                if (state.quickFilter === 'A' && !r.maPhong.endsWith('A')) return;
+                if (state.quickFilter === 'B' && !r.maPhong.endsWith('B')) return;
+
+                const c = calcRoom(r);
+                const tr = document.createElement('tr');
+                if (c.elecInvalid || c.waterInvalid) tr.className = 'row-err';
+
+                tr.innerHTML = `
+                    <td>
+                        <strong style="color:var(--brand-900)">${r.maPhong}</strong>
+                        <div style="font-size:10px;color:var(--slate-500)">${r.tenKhach}</div>
+                    </td>
+                    <td class="text-center">
+                        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+                            <input type="number" class="quick-input" value="${r.dienCu}" ${state.editOldUnlocked ? '' : 'disabled'} onchange="updateQuickVal(${idx}, 'dienCu', this.value)">
+                            <span>→</span>
+                            <input type="number" class="quick-input q-nav ${c.elecInvalid ? 'invalid' : ''}" value="${r.dienMoi}" placeholder="Mới" onchange="updateQuickVal(${idx}, 'dienMoi', this.value)" onkeydown="handleQuickEnter(event)">
+                        </div>
+                        <div style="font-size:10px;margin-top:2px;color:${c.elecInvalid ? 'var(--rose-600)' : 'var(--brand-700)'};font-weight:700">
+                            ${c.elecInvalid ? '⚠ Mới < Cũ' : (c.hasDMoi ? `+${c.dienTieuThu} kWh` : '—')}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+                            <input type="number" class="quick-input" value="${r.nuocCu}" ${state.editOldUnlocked ? '' : 'disabled'} onchange="updateQuickVal(${idx}, 'nuocCu', this.value)">
+                            <span>→</span>
+                            <input type="number" class="quick-input q-nav ${c.waterInvalid ? 'invalid' : ''}" value="${r.nuocMoi}" placeholder="Mới" onchange="updateQuickVal(${idx}, 'nuocMoi', this.value)" onkeydown="handleQuickEnter(event)">
+                        </div>
+                        <div style="font-size:10px;margin-top:2px;color:${c.waterInvalid ? 'var(--rose-600)' : (c.isFreeWater ? 'var(--emerald-700)' : 'var(--brand-700)')};font-weight:700">
+                            ${c.waterInvalid ? '⚠ Mới < Cũ' : (c.hasNMoi ? (c.isFreeWater ? 'Miễn phí' : `${c.nuocTinhTien}m³ TT`) : '—')}
+                        </div>
+                    </td>
+                    <td class="text-right"><strong style="color:var(--brand-900)">${formatVND(c.tongCong)}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateQuickVal(idx, field, val) {
+            const r = getCurrentMonthObj().rooms[idx];
+            r[field] = val === '' ? '' : Number(val);
+            saveState();
+            renderQuickTable();
+        }
+
+        function handleQuickEnter(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const inputs = Array.from(document.querySelectorAll('#quick-table-body .q-nav'));
+                const i = inputs.indexOf(e.target);
+                if (i >= 0 && i < inputs.length - 1) {
+                    inputs[i + 1].focus();
+                    inputs[i + 1].select();
+                }
+            }
+        }
+
+        /* ================= 8. TAB 3: CHI PHÍ & CHIA LỢI NHUẬN ================= */
+        function setRevenueBasis(mode) {
+            getCurrentMonthObj().revenueBasis = mode;
+            saveState();
+            renderExpensesTab();
+        }
+
+        function renderExpensesTab() {
+            const mObj = getCurrentMonthObj();
+            const sum = calcMonthSummary(mObj);
+            const { year, month } = parsePeriodKey(state.currentKey);
+
+            document.getElementById('exp-card-title').textContent = `💰 Tổng Hợp Chi Phí Tháng ${month}/${year}`;
+            document.getElementById('rev-mode-total').className = mObj.revenueBasis === 'total' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+            document.getElementById('rev-mode-paid').className = mObj.revenueBasis === 'paid' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+            document.getElementById('exp-rev-sub').textContent = mObj.revenueBasis === 'paid'
+                ? `Đang tính theo Tổng thực thu (${sum.paidCount}/${mObj.rooms.length} phòng đã đóng)`
+                : `Đang tính theo Tổng phải thu (${mObj.rooms.length} phòng)`;
+
+            document.getElementById('exp-revenue-val').textContent = formatVND(sum.revenue);
+            document.getElementById('exp-total-val').textContent = formatVND(sum.totalExpenses);
+            document.getElementById('exp-remaining-val').textContent = formatVND(sum.remaining);
+
+            // Render danh sách chi phí
+            const listEl = document.getElementById('expenses-list');
+            listEl.innerHTML = '';
+            mObj.expenses.forEach((exp, idx) => {
+                const row = document.createElement('div');
+                row.className = 'expense-row';
+                row.innerHTML = `
+                    <input type="text" class="expense-name-input" value="${exp.name.replace(/"/g, '&quot;')}" onchange="updateExpenseName(${idx}, this.value)">
+                    <input type="number" class="money-input" value="${exp.amount}" onchange="updateExpenseAmount(${idx}, this.value)">
+                    <button class="btn-icon-del" onclick="deleteExpenseItem(${idx})" title="Xóa khoản chi">✕</button>
+                `;
+                listEl.appendChild(row);
+            });
+
+            // Render bảng chia lợi nhuận
+            const tbody = document.getElementById('shares-tbody');
+            tbody.innerHTML = '';
+            sum.shareDetails.forEach((sh, idx) => {
+                const tr = document.createElement('tr');
+                if (sh.paid) tr.style.background = 'var(--emerald-50)';
+                tr.innerHTML = `
+                    <td><strong style="color:var(--brand-900)">${sh.name}</strong></td>
+                    <td class="text-center"><span class="tag-free" style="background:var(--brand-100);color:var(--brand-900)">${sh.rate}%</span></td>
+                    <td class="text-right"><strong>${formatVND(sh.thisMonth)}</strong></td>
+                    <td class="text-right">
+                        <input type="number" class="money-input" style="width:96px;" value="${sh.prevAmount}" onchange="updateSharePrev(${idx}, this.value)">
+                    </td>
+                    <td class="text-right"><strong style="color:var(--brand-900);font-size:13px;">${formatVND(sh.total)}</strong></td>
+                    <td class="text-center">
+                        <input type="checkbox" style="width:18px;height:18px;accent-color:var(--emerald-600);cursor:pointer;" ${sh.paid ? 'checked' : ''} onchange="toggleSharePaid(${idx}, this.checked)">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateExpenseName(idx, val) {
+            getCurrentMonthObj().expenses[idx].name = val.trim() || 'Khoản chi';
+            saveState();
+        }
+
+        function updateExpenseAmount(idx, val) {
+            getCurrentMonthObj().expenses[idx].amount = Number(val) || 0;
+            saveState();
+            renderExpensesTab();
+        }
+
+        function addExpenseItem() {
+            getCurrentMonthObj().expenses.push({ name: 'Chi phí phát sinh', amount: 0, fixed: false });
+            saveState();
+            renderExpensesTab();
+        }
+
+        function deleteExpenseItem(idx) {
+            getCurrentMonthObj().expenses.splice(idx, 1);
+            saveState();
+            renderExpensesTab();
+        }
+
+        function updateSharePrev(idx, val) {
+            getCurrentMonthObj().shares[idx].prevAmount = Number(val) || 0;
+            saveState();
+            renderExpensesTab();
+        }
+
+        function toggleSharePaid(idx, checked) {
+            getCurrentMonthObj().shares[idx].paid = checked;
+            saveState();
+            renderExpensesTab();
+        }
+
+        /* Xuất ảnh Bảng Quyết Toán Chi Phí & Chia (Canvas 2x gửi Zalo) */
+        function openSettlementImageModal() {
+            const mObj = getCurrentMonthObj();
+            const sum = calcMonthSummary(mObj);
+            const { year, month } = parsePeriodKey(state.currentKey);
+
+            document.getElementById('settlement-modal-title').textContent = `Bảng Quyết Toán Tháng ${month}/${year}`;
+
+            const canvas = document.getElementById('settlement-canvas');
+            const W = 820;
+            const expRows = mObj.expenses.length;
+            const H = 560 + expRows * 46 + sum.shareDetails.length * 56;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Header
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(0, 0, W, 130);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(state.config.tenNhaTro.toUpperCase(), W / 2, 56);
+            ctx.fillStyle = '#bfdbfe';
+            ctx.font = '600 22px sans-serif';
+            ctx.fillText(`BẢNG QUYẾT TOÁN CHI PHÍ & CHIA LỢI NHUẬN — THÁNG ${month}/${year}`, W / 2, 98);
+
+            let y = 175;
+            // Tổng tiền thu
+            ctx.fillStyle = '#eff6ff';
+            ctx.fillRect(40, y - 34, W - 80, 56);
+            ctx.strokeStyle = '#bfdbfe';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(40, y - 34, W - 80, 56);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText('TỔNG TIỀN THU 12 PHÒNG', 60, y + 2);
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(formatVND(sum.revenue), W - 60, y + 3);
+
+            y += 58;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 19px sans-serif';
+            ctx.fillText('CÁC KHOẢN CHI PHÍ TRONG THÁNG:', 44, y);
+            y += 38;
+
+            mObj.expenses.forEach((exp, i) => {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 21px sans-serif';
+                ctx.fillText(`${i + 1}. ${exp.name}`, 52, y);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 21px sans-serif';
+                ctx.fillText(formatVND(exp.amount), W - 52, y);
+                y += 14;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(52, y);
+                ctx.lineTo(W - 52, y);
+                ctx.stroke();
+                y += 32;
+            });
+
+            // Tổng chi phí & Còn lại
+            ctx.fillStyle = '#fff1f2';
+            ctx.fillRect(40, y - 26, W - 80, 48);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#be123c';
+            ctx.font = 'bold 21px sans-serif';
+            ctx.fillText('TỔNG CHI PHÍ', 60, y + 6);
+            ctx.textAlign = 'right';
+            ctx.fillText(formatVND(sum.totalExpenses), W - 60, y + 6);
+
+            y += 60;
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(40, y - 30, W - 80, 58);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('CÒN LẠI (LỢI NHUẬN CHIA)', 60, y + 7);
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText(formatVND(sum.remaining), W - 60, y + 8);
+
+            // Bảng chia 3 bên
+            y += 72;
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(40, y - 28, W - 80, 44);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = 'bold 19px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Người nhận', 56, y);
+            ctx.textAlign = 'right';
+            ctx.fillText('Tháng này', 410, y);
+            ctx.fillText('Tháng trước', 585, y);
+            ctx.fillText('TỔNG CỘNG', W - 56, y);
+
+            y += 46;
+            sum.shareDetails.forEach(sh => {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 21px sans-serif';
+                ctx.fillText(`${sh.name} (${sh.rate}%)`, 56, y);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 20px sans-serif';
+                ctx.fillText(formatVND(sh.thisMonth), 410, y);
+                ctx.fillText(formatVND(sh.prevAmount), 585, y);
+
+                ctx.fillStyle = '#047857';
+                ctx.font = 'bold 22px sans-serif';
+                ctx.fillText(formatVND(sh.total), W - 56, y);
+
+                y += 18;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(40, y);
+                ctx.lineTo(W - 40, y);
+                ctx.stroke();
+                y += 38;
+            });
+
+            document.getElementById('settlement-img').src = canvas.toDataURL('image/png');
+            openModal('modal-settlement');
+        }
+
+        function downloadSettlementPNG() {
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const link = document.createElement('a');
+            link.download = `QuyetToan_ThaoLinh_T${month}_${year}.png`;
+            link.href = document.getElementById('settlement-canvas').toDataURL('image/png');
+            link.click();
+            showToast('Đã tải ảnh Bảng Quyết Toán!', 'success');
+        }
+
+        /* ================= 9. TAB 4: LỊCH SỬ & TỔNG HỢP NĂM ================= */
+        function renderHistoryTab() {
+            const selectedYear = Number(document.getElementById('history-year-select').value);
+            const keys = Object.keys(state.months)
+                .filter(k => parsePeriodKey(k).year === selectedYear)
+                .sort();
+
+            let yrRev = 0, yrExp = 0, yrProfit = 0;
+            const shareTotals = {};
+            const monthlyStats = [];
+            const roomAgg = {};
+
+            keys.forEach(k => {
+                const { month } = parsePeriodKey(k);
+                const mObj = state.months[k];
+                const sum = calcMonthSummary(mObj);
+
+                yrRev += sum.revenue;
+                yrExp += sum.totalExpenses;
+                yrProfit += sum.remaining;
+
+                sum.shareDetails.forEach(sh => {
+                    shareTotals[sh.name] = (shareTotals[sh.name] || 0) + sh.thisMonth;
+                });
+
+                mObj.rooms.forEach(r => {
+                    const c = calcRoom(r);
+                    if (!roomAgg[r.maPhong]) roomAgg[r.maPhong] = { maPhong: r.maPhong, tenKhach: r.tenKhach, dien: 0, nuoc: 0, tong: 0 };
+                    roomAgg[r.maPhong].dien += c.dienTieuThu;
+                    roomAgg[r.maPhong].nuoc += c.nuocThucDung;
+                    roomAgg[r.maPhong].tong += c.tongCong;
+                });
+
+                monthlyStats.push({ key: k, month, rev: sum.revenue, exp: sum.totalExpenses, profit: sum.remaining });
+            });
+
+            document.getElementById('yr-kpi-rev').textContent = formatVND(yrRev);
+            document.getElementById('yr-kpi-months').textContent = `${keys.length} tháng`;
+            document.getElementById('yr-kpi-exp').textContent = formatVND(yrExp);
+            document.getElementById('yr-kpi-profit').textContent = formatVND(yrProfit);
+
+            // KPI phần chia cả năm của từng người
+            const shareKpiEl = document.getElementById('yr-shares-kpi');
+            shareKpiEl.innerHTML = '';
+            const shareNames = Object.keys(shareTotals);
+            if (shareNames.length === 0) {
+                ['Chị Nhân', 'Chị Hưng', 'Thảo Huế'].forEach(n => shareTotals[n] = 0);
+            }
+            Object.entries(shareTotals).forEach(([name, val]) => {
+                const box = document.createElement('div');
+                box.className = 'kpi-box total';
+                box.innerHTML = `<div class="kpi-label">${name}</div><div class="kpi-value" style="color:var(--brand-900)">${formatVND(val)}</div><div class="kpi-sub">Chia cả năm</div>`;
+                shareKpiEl.appendChild(box);
+            });
+
+            // Biểu đồ cột
+            const chartEl = document.getElementById('year-chart');
+            chartEl.innerHTML = '';
+            if (monthlyStats.length === 0) {
+                chartEl.innerHTML = '<div style="width:100%;text-align:center;color:var(--slate-400);padding-bottom:60px;">Chưa có dữ liệu năm này</div>';
+            } else {
+                const maxVal = Math.max(...monthlyStats.map(s => Math.max(s.rev, s.profit)), 1);
+                monthlyStats.forEach(s => {
+                    const hRev = Math.max(6, Math.round((s.rev / maxVal) * 115));
+                    const hProf = Math.max(4, Math.round((Math.max(0, s.profit) / maxVal) * 115));
+                    const col = document.createElement('div');
+                    col.className = 'chart-col';
+                    col.onclick = () => openMonthFromHistory(s.key);
+                    col.innerHTML = `
+                        <div class="chart-val">${(s.profit / 1000000).toFixed(1)}tr</div>
+                        <div class="chart-pair">
+                            <div class="bar-rev" style="height:${hRev}px" title="Doanh thu: ${formatVND(s.rev)}"></div>
+                            <div class="bar-profit" style="height:${hProf}px" title="Còn lại: ${formatVND(s.profit)}"></div>
+                        </div>
+                        <div class="chart-label">T${s.month}</div>
+                    `;
+                    chartEl.appendChild(col);
+                });
+            }
+
+            // Bảng lịch sử từng tháng
+            const mTbody = document.getElementById('history-months-tbody');
+            mTbody.innerHTML = '';
+            if (monthlyStats.length === 0) {
+                mTbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:var(--slate-400);padding:16px;">Chưa có tháng nào</td></tr>';
+            } else {
+                monthlyStats.slice().reverse().forEach(s => {
+                    const isCur = s.key === state.currentKey;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>T${s.month}/${selectedYear}</strong> ${isCur ? '<span class="tag-free">Đang xem</span>' : ''}</td>
+                        <td class="text-right">${formatVND(s.rev)}</td>
+                        <td class="text-right" style="color:var(--rose-600)">${formatVND(s.exp)}</td>
+                        <td class="text-right"><strong style="color:var(--emerald-700)">${formatVND(s.profit)}</strong></td>
+                        <td class="text-center">
+                            <button class="btn btn-soft btn-sm" onclick="openMonthFromHistory('${s.key}')">Mở</button>
+                            <button class="btn btn-outline btn-sm" style="color:var(--rose-600)" onclick="askDeleteMonth('${s.key}')">Xóa</button>
+                        </td>
+                    `;
+                    mTbody.appendChild(tr);
+                });
+            }
+
+            // Bảng tổng hợp cả năm theo từng phòng
+            const rTbody = document.getElementById('history-rooms-tbody');
+            rTbody.innerHTML = '';
+            const aggList = Object.values(roomAgg);
+            if (aggList.length === 0) {
+                rTbody.innerHTML = '<tr><td colspan="4" class="text-center" style="color:var(--slate-400);padding:16px;">Chưa có dữ liệu</td></tr>';
+            } else {
+                aggList.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong style="color:var(--brand-900)">${item.maPhong}</strong> <span style="font-size:11px;color:var(--slate-500)">(${item.tenKhach})</span></td>
+                        <td class="text-right">${formatNum(item.dien)}</td>
+                        <td class="text-right">${formatNum(item.nuoc)}</td>
+                        <td class="text-right"><strong>${formatVND(item.tong)}</strong></td>
+                    `;
+                    rTbody.appendChild(tr);
+                });
+            }
+        }
+
+        function openMonthFromHistory(key) {
+            state.currentKey = key;
+            saveState();
+            refreshAllViews();
+            switchTab('rooms');
+            const { year, month } = parsePeriodKey(key);
+            showToast(`Đã chuyển sang Tháng ${month}/${year}`, 'info');
+        }
+
+        function askDeleteMonth(key) {
+            if (Object.keys(state.months).length <= 1) {
+                showToast('Không thể xóa tháng duy nhất còn lại!', 'error');
+                return;
+            }
+            state.pendingDeleteKey = key;
+            const { year, month } = parsePeriodKey(key);
+            document.getElementById('delete-confirm-text').textContent = `Bạn có chắc chắn muốn xóa toàn bộ dữ liệu Tháng ${month}/${year} không?`;
+            openModal('modal-confirm-delete');
+        }
+
+        function executeDeleteMonth() {
+            const key = state.pendingDeleteKey;
+            if (key && state.months[key]) {
+                delete state.months[key];
+                if (state.currentKey === key) {
+                    state.currentKey = Object.keys(state.months).sort().pop();
+                }
+                saveState();
+                refreshAllViews();
+                showToast('Đã xóa tháng khỏi lịch sử!', 'success');
+            }
+            closeModal('modal-confirm-delete');
+        }
+
+        /* ================= 10. TAB 5: EXCEL (2 SHEET RIÊNG) & CÀI ĐẶT ================= */
+        function buildRoomsAOA(key) {
+            const { year, month } = parsePeriodKey(key);
+            const rooms = state.months[key].rooms;
+            const rows = [
+                [`BẢNG TỔNG HỢP TIỀN TRỌ THÁNG ${month}/${year} - ${state.config.tenNhaTro.toUpperCase()}`],
+                ['Số phòng', 'Điện cũ', 'Điện mới', 'Nước cũ', 'Nước mới', 'Số điện (kWh)', `Số nước (trừ ${state.config.freeWater}m3)`, 'Tiền điện', 'Tiền nước', 'Tiền phòng', 'Tổng tiền thanh toán', 'Nợ cũ', 'Tổng cộng', 'Tình hình thanh toán', 'Họ tên']
+            ];
+            let sumAll = 0;
+            rooms.forEach(r => {
+                const c = calcRoom(r);
+                const thangNay = c.tienPhong + c.tienDien + c.tienNuoc + c.phiKhac;
+                sumAll += c.tongCong;
+                rows.push([
+                    r.maPhong, c.dCu, c.hasDMoi ? c.dMoi : '', c.nCu, c.hasNMoi ? c.nMoi : '',
+                    c.dienTieuThu, c.nuocTinhTien, c.tienDien, c.tienNuoc, c.tienPhong,
+                    thangNay, c.noCu, c.tongCong, r.daThanhToan ? 'Đã thanh toán' : 'Chưa thanh toán', r.tenKhach
+                ]);
+            });
+            rows.push(['TỔNG CỘNG', '', '', '', '', '', '', '', '', '', '', '', sumAll, '', '']);
+            return rows;
+        }
+
+        function buildExpensesShareAOA(key) {
+            const { year, month } = parsePeriodKey(key);
+            const mObj = state.months[key];
+            const sum = calcMonthSummary(mObj);
+            const rows = [
+                [`BẢNG TỔNG HỢP CHI PHÍ & CHIA LỢI NHUẬN THÁNG ${month}/${year}`],
+                ['Khoản mục', 'Số tiền (VNĐ)', 'Tháng trước', 'Tổng cộng', 'Trạng thái'],
+                ['Tổng tiền thu', sum.revenue, '', '', mObj.revenueBasis === 'paid' ? 'Theo thực thu' : 'Theo phải thu']
+            ];
+            mObj.expenses.forEach(exp => {
+                rows.push([exp.name, Number(exp.amount) || 0, '', '', 'Chi phí']);
+            });
+            rows.push(['Tổng chi phí', sum.totalExpenses, '', '', '']);
+            rows.push(['Còn lại (Lợi nhuận chia)', sum.remaining, '', '', '']);
+            rows.push(['', '', '', '', '']);
+            rows.push(['CHIA SẺ LỢI NHUẬN', 'Tháng này', 'Tháng trước', 'Tổng', 'Đã chia']);
+            sum.shareDetails.forEach(sh => {
+                rows.push([`${sh.name} (${sh.rate}%)`, sh.thisMonth, sh.prevAmount, sh.total, sh.paid ? 'Đã chia' : 'Chưa chia']);
+            });
+            return rows;
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportOfflineExcelXML(sheetsObj, filenameBase) {
+            const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            let xml = '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>';
+            xml += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+            Object.entries(sheetsObj).forEach(([sheetName, aoa]) => {
+                xml += `<Worksheet ss:Name="${esc(sheetName.slice(0, 31))}"><Table>`;
+                aoa.forEach(row => {
+                    xml += '<Row>';
+                    row.forEach(cell => {
+                        const isNum = typeof cell === 'number' && Number.isFinite(cell);
+                        xml += `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${esc(cell)}</Data></Cell>`;
+                    });
+                    xml += '</Row>';
+                });
+                xml += '</Table></Worksheet>';
+            });
+            xml += '</Workbook>';
+            downloadBlob(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8' }), `${filenameBase}.xls`);
+        }
+
+        function writeWorkbook(sheetsObj, fileBase) {
+            try {
+                if (typeof XLSX !== 'undefined') {
+                    const wb = XLSX.utils.book_new();
+                    Object.entries(sheetsObj).forEach(([name, aoa]) => {
+                        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name.slice(0, 31));
+                    });
+                    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    downloadBlob(new Blob([wbout], { type: 'application/octet-stream' }), `${fileBase}.xlsx`);
+                    showToast(`Đã xuất file ${fileBase}.xlsx`, 'success');
+                    return;
+                }
+            } catch (e) { /* fallback */ }
+            exportOfflineExcelXML(sheetsObj, fileBase);
+            showToast(`Đã xuất file Offline ${fileBase}.xls`, 'success');
+        }
+
+        function exportExcelMonth() {
+            const { year, month } = parsePeriodKey(state.currentKey);
+            const mm = String(month).padStart(2, '0');
+            const sheets = {};
+            sheets[`Thang_${mm}_${year}`] = buildRoomsAOA(state.currentKey);
+            sheets[`ChiPhi_Chia_T${mm}`] = buildExpensesShareAOA(state.currentKey);
+            writeWorkbook(sheets, `TienTro_ThaoLinh_T${mm}_${year}`);
+        }
+
+        function exportExcelYear() {
+            const { year } = parsePeriodKey(state.currentKey);
+            const keys = Object.keys(state.months).filter(k => parsePeriodKey(k).year === year).sort();
+            const sheets = {};
+
+            const summaryAOA = [
+                [`TỔNG HỢP DOANH THU & CHI PHÍ NĂM ${year} - ${state.config.tenNhaTro.toUpperCase()}`],
+                ['Tháng', 'Tổng thu', 'Tổng chi phí', 'Còn lại (Lợi nhuận)']
+            ];
+            const shareYearAOA = [
+                [`TỔNG HỢP CHIA LỢI NHUẬN NĂM ${year}`],
+                ['Tháng', 'Còn lại', 'Chị Nhân (25%)', 'Chị Hưng (25%)', 'Thảo Huế (50%)']
+            ];
+
+            let gRev = 0, gExp = 0, gProf = 0;
+            keys.forEach(k => {
+                const { month } = parsePeriodKey(k);
+                const sum = calcMonthSummary(state.months[k]);
+                gRev += sum.revenue; gExp += sum.totalExpenses; gProf += sum.remaining;
+                summaryAOA.push([`Tháng ${month}/${year}`, sum.revenue, sum.totalExpenses, sum.remaining]);
+                const s0 = sum.shareDetails[0] ? sum.shareDetails[0].thisMonth : 0;
+                const s1 = sum.shareDetails[1] ? sum.shareDetails[1].thisMonth : 0;
+                const s2 = sum.shareDetails[2] ? sum.shareDetails[2].thisMonth : 0;
+                shareYearAOA.push([`Tháng ${month}/${year}`, sum.remaining, s0, s1, s2]);
+            });
+            summaryAOA.push(['TỔNG CẢ NĂM', gRev, gExp, gProf]);
+
+            sheets[`TongHop_Nam_${year}`] = summaryAOA;
+            sheets[`ChiPhi_Chia_Nam_${year}`] = shareYearAOA;
+
+            keys.forEach(k => {
+                const { month } = parsePeriodKey(k);
+                const mm = String(month).padStart(2, '0');
+                sheets[`T${mm}_${year}`] = buildRoomsAOA(k);
+            });
+
+            writeWorkbook(sheets, `TienTro_ThaoLinh_Nam_${year}`);
+        }
+
+        function importExcelFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('Cần kết nối mạng để đọc file .xlsx!', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    const rooms = getCurrentMonthObj().rooms;
+                    const map = new Map(rooms.map((r, i) => [r.maPhong.toUpperCase(), i]));
+                    let updated = 0;
+
+                    rows.forEach(row => {
+                        if (!row || !row[0]) return;
+                        const code = String(row[0]).trim().toUpperCase();
+                        if (map.has(code)) {
+                            const r = rooms[map.get(code)];
+                            if (!isNaN(Number(row[1])) && row[1] !== '') r.dienCu = Number(row[1]);
+                            if (!isNaN(Number(row[2])) && row[2] !== '') r.dienMoi = Number(row[2]);
+                            if (!isNaN(Number(row[3])) && row[3] !== '') r.nuocCu = Number(row[3]);
+                            if (!isNaN(Number(row[4])) && row[4] !== '') r.nuocMoi = Number(row[4]);
+                            updated++;
+                        }
+                    });
+
+                    if (updated > 0) {
+                        saveState();
+                        refreshAllViews();
+                        showToast(`Đã nhập dữ liệu ${updated} phòng từ Excel!`, 'success');
+                    } else {
+                        showToast('Không tìm thấy mã phòng khớp (1A–6B) trong file!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc file Excel: ' + err.message, 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportJSONBackup() {
+            const data = JSON.stringify({ config: state.config, currentKey: state.currentKey, months: state.months }, null, 2);
+            downloadBlob(new Blob([data], { type: 'application/json' }), `SaoLuu_NhaTro_ThaoLinh_${state.currentKey}.json`);
+            showToast('Đã tải file sao lưu JSON!', 'success');
+        }
+
+        function importJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed.months) throw new Error('File không hợp lệ');
+                    state.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
+                    state.months = parsed.months;
+                    state.currentKey = parsed.currentKey && state.months[parsed.currentKey]
+                        ? parsed.currentKey
+                        : Object.keys(state.months).sort().pop();
+                    saveState();
+                    refreshAllViews();
+                    showToast('Khôi phục dữ liệu thành công!', 'success');
+                } catch (err) {
+                    showToast('File sao lưu không hợp lệ!', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function renderSettingsForm() {
+            const c = state.config;
+            document.getElementById('cfg-name').value = c.tenNhaTro;
+            document.getElementById('cfg-elec').value = c.giaDien;
+            document.getElementById('cfg-water').value = c.giaNuoc;
+            document.getElementById('cfg-free-water').value = c.freeWater;
+            document.getElementById('cfg-extra').value = c.phiKhacMacDinh;
+            document.getElementById('cfg-bank-code').value = c.bankCode;
+            document.getElementById('cfg-bank-bin').value = c.bankBin;
+            document.getElementById('cfg-bank-acc').value = c.bankAcc;
+            document.getElementById('cfg-bank-owner').value = c.bankOwner;
+        }
+
+        function saveSettings() {
+            state.config.tenNhaTro = document.getElementById('cfg-name').value.trim() || 'Nhà Trọ Thảo Linh';
+            state.config.giaDien = Number(document.getElementById('cfg-elec').value) || 0;
+            state.config.giaNuoc = Number(document.getElementById('cfg-water').value) || 0;
+            state.config.freeWater = Math.max(0, Number(document.getElementById('cfg-free-water').value) || 0);
+            state.config.phiKhacMacDinh = Math.max(0, Number(document.getElementById('cfg-extra').value) || 0);
+            state.config.bankCode = document.getElementById('cfg-bank-code').value.trim() || 'VCB';
+            state.config.bankBin = document.getElementById('cfg-bank-bin').value.trim() || '970436';
+            state.config.bankAcc = document.getElementById('cfg-bank-acc').value.trim() || '9977009934';
+            state.config.bankOwner = document.getElementById('cfg-bank-owner').value.trim() || 'Ngo Tri Thao';
+            saveState();
+            refreshAllViews();
+            showToast('Đã lưu cài đặt thành công!', 'success');
+        }
+
+        function refreshAllViews() {
+            syncHeaderUI();
+            renderRoomsTab();
+            if (state.activeTab === 'quick' && state.quickMode === 'manual') renderQuickTable();
+            if (state.activeTab === 'expenses') renderExpensesTab();
+            if (state.activeTab === 'history') renderHistoryTab();
+            if (state.activeTab === 'settings') renderSettingsForm();
+        }
+
+        /* ================= KHỞI CHẠY ================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            checkStorage();
+            loadState();
+            refreshAllViews();
+            setQuickMode('manual');
+        });
+    </script>
+</body>
+</html>
